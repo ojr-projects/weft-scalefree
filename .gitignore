@@ -221,3 +221,41 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Genomics, large data, scratch, build artifacts & SSH/AWS secrets
+data/
+raw/
+scratch/
+*.bam
+*.bam.bai
+*.cram
+*.fastq
+*.fastq.gz
+*.fa
+*.fa.gz
+*.fasta
+*.fasta.gz
+*.fai
+*.gzi
+*.vcf.gz
+*.vcf.gz.tbi
+*.bcf
+*.bigWig
+*.bw
+*.bed.gz
+*.bedpe.gz
+*.maf.gz
+*.tsv.gz
+*.h5
+*.hdf5
+*.parquet
+*.npz
+*.npy
+*.pt
+*.pth
+*.safetensors
+*.pem
+*.key
+.env
+*.local.json
+target/
