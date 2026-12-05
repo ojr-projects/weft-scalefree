@@ -1,15 +1,15 @@
 # Audit State & Mode Ledger (`AUDIT_STATE.md`) — `weft-scalefree`
 
 > **Governance Mode:** Two-Speed `SANDBOX` → Builder-Submitted `CONFIRMATORY` (`AGENTS.md` §3 — Zero Mechanical `500-LOC` `AUDIT_DEBT` Halts).
-> **Last Updated:** 2026-12-05 (All 3 upstream tracks cleared `AUDIT 1` and migrated verbatim into `legacy/` [`97` files, `2.06 MB`]; repo flipped to **ACTIVE UNIFICATION `SANDBOX`**!)
+> **Last Updated:** 2026-12-05 (Milestone `v0.1` completed & internal review-verified; `legacy/` `97/97` intact; `VAL_DEV` & `VAULT_FINAL` remain 100% SEALED)
 
 ---
 
 ## Current Status
 - **Project:** `weft-scalefree` — Unified Scale-Free, Calibrated Higher-Order Sequence Epistasis & Causal Interaction Graphs (`WEFT v1` core + `04_weft_scalefree` + `01_weft_skeleton` + `06_weft_protdd`)
 - **Active Governance Mode:** **`Mode A — SANDBOX (UNIFICATION ACTIVE ON DEV ONLY)`**
-- **Current Version:** `v0.0-intake` (Complete verbatim legacy migration at `legacy/PROVENANCE.md` & `legacy/SHA256SUMS.txt`)
-- **Held-Out Vaults:** **`VAL_DEV` = 100% SEALED (UNTOUCHED)** | **`VAULT_FINAL` = 100% SEALED (UNTOUCHED)** *(Must lock unified intersection `splits/SPLIT_PROTOCOL.md` + `VAL_DEV_OPENED.lock` sentinel in `v0.1` before running any unified `DEV` benchmark!)*
+- **Current Version:** `v0.1` (Strict-intersection `splits/`, `vault_guard.py` w/ `T01-S19`/`T04-S21` sentinels, unified `src/weft_scalefree/{layer0_ipf,skeleton,conjoint,sim_ho,incumbents}.py`, parity-verified via `scripts/verify_v01_parity.py` & clean internal review)
+- **Held-Out Vaults:** **`VAL_DEV` = 100% SEALED (UNTOUCHED)** | **`VAULT_FINAL` = 100% SEALED (UNTOUCHED)** *(Unified intersection `splits/SPLIT_PROTOCOL.md` + `VAL_DEV_OPENED.lock` / `VAULT_FINAL_OPENED.lock` pre-read sentinels locked and verified in `v0.1`.)*
 - **Compute Target:** Local WSL2 (`<= 12T × 1h`, `< 10 GB` VRAM, `< 12 GB` RAM, `< 15 GB` raw scratch); AWS EC2 Spot (`~/.ssh/motif-claude.pem`, untracked) only if needed after unified `AUDIT 1` clears.
 - **Open Unified Claude Fable Steers:** `NONE` *(Carry-forward upstream `[WORDING]` steers tracked cleanly below!)*
 
@@ -29,7 +29,8 @@
 
 | Gate | Scope (`ROADMAP.md`) | Status | Commit | Handoff |
 |---|---|---|---|---|
-| **`v0.1 → v0.3` (`SANDBOX`)** | Unified intersection splits + `src/weft_scalefree/` + `ScaleFree-Skeleton` + $2^3$ binary conjoint certificates + HARPE junction-vs-interior audit + parity verifier + fresh internal review | **`ACTIVE — READY TO START`** | — | — |
+| **`v0.1` (`SANDBOX`)** | Unified intersection splits + `vault_guard.py` + unified `src/weft_scalefree/` + $M_{\text{chain}}(4^3)$ + exact $2^3$ 56-face conjoint + parity verifier + fresh internal review | **`DONE — VERIFIED`** | *this commit* | [Entry 002](LAB_NOTEBOOK.md) |
+| **`v0.2 → v0.3` (`SANDBOX`)** | `ScaleFree-Skeleton` + HARPE junction-vs-interior & Wong `DEV` + ProtDD `DEV` unification + "Stone's Throw" + final freeze | **`NEXT UP`** | — | — |
 | **`AUDIT 1` (`CONFIRMATORY`)** | Unified `DEV` Freeze Verification + Locked One-Shot `VAL_DEV` Runner (`T04-S22`) | `NOT YET SUBMITTED` | — | — |
 | **`AUDIT 2` (`CONFIRMATORY`)** | Single-Shot Unified `VAL_DEV` Replication (`VAL_DEV_OPENED.lock` sentinel) | `LOCKED` | — | — |
 | **`AUDIT 3` (`CONFIRMATORY`)** | Single-Shot Unified `VAULT_FINAL` Confirmation + Sense & Equation Audit + Release Trio | `LOCKED` | — | — |
