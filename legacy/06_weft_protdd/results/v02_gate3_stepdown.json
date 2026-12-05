@@ -1,0 +1,532 @@
+{
+  "metadata": {
+    "script": "protdd_v02_gate3_stepdown.py",
+    "git_sha": "beb4baa",
+    "scripts_dirty": false,
+    "python_version": "3.12.16",
+    "numpy_version": "2.5.5",
+    "scipy_version": "1.18.1",
+    "config": {
+      "reps": 20,
+      "fast": false,
+      "N_g2b": 6000,
+      "L_g2b": 12,
+      "N_g3": 5000,
+      "L_g3": 16,
+      "n_boot_2b": 300,
+      "n_boot_3": 200,
+      "max_steps": 5,
+      "alpha": 0.05
+    }
+  },
+  "config": {
+    "reps": 20,
+    "fast": false,
+    "N_g2b": 6000,
+    "L_g2b": 12,
+    "N_g3": 5000,
+    "L_g3": 16,
+    "n_boot_2b": 300,
+    "n_boot_3": 200,
+    "max_steps": 5,
+    "alpha": 0.05
+  },
+  "elapsed_sec": 510.9097421169281,
+  "gate2b_k3_to_k4": {
+    "n_reps": 20,
+    "elapsed_sec": 133.99876594543457,
+    "mean_k3_selected": 2.05,
+    "k3_selected_counts": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      2,
+      2,
+      2,
+      2
+    ],
+    "exact_2_triad_recovery_rate": {
+      "k": 19,
+      "n": 20,
+      "rate": 0.95,
+      "ci95": [
+        0.7513,
+        0.9987
+      ]
+    },
+    "null_fwer": {
+      "phi2_only_k4": 1.0,
+      "seq_phi3_adaptive_k4": 0.05
+    },
+    "null_fwer_ci95": {
+      "phi2_only_k4": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci95": [
+          0.8316,
+          1.0
+        ]
+      },
+      "seq_phi3_adaptive_k4": {
+        "k": 1,
+        "n": 20,
+        "rate": 0.05,
+        "ci95": [
+          0.0013,
+          0.2487
+        ]
+      }
+    },
+    "power": {
+      "seq_phi3_adaptive_k4_power": 0.9
+    },
+    "power_ci95": {
+      "seq_phi3_adaptive_k4_power": {
+        "k": 18,
+        "n": 20,
+        "rate": 0.9,
+        "ci95": [
+          0.683,
+          0.9877
+        ]
+      }
+    }
+  },
+  "gate3_stepdown": {
+    "indep_alt": {
+      "n_reps": 20,
+      "elapsed_sec": 162.9007968902588,
+      "mean_cov": 0.10848645833333333,
+      "mean_n_cc": 9.25,
+      "rates": {
+        "onepass_salt": 0.65,
+        "onepass_hydro": 0.45,
+        "onepass_cc": 0.7,
+        "onepass_offtarget_any": 0.25,
+        "onepass_offtarget_top5": 0.25,
+        "onepass_harm_offtarget": 0.2,
+        "onepass_skat_offtarget": 0.05,
+        "stepdown_salt": 0.65,
+        "stepdown_hydro": 0.45,
+        "stepdown_cc": 0.75,
+        "stepdown_offtarget": 0.2,
+        "stepdown_harm_offtarget": 0.15,
+        "stepdown_skat_offtarget": 0.05
+      },
+      "rates_ci95": {
+        "onepass_salt": {
+          "k": 13,
+          "n": 20,
+          "rate": 0.65,
+          "ci95": [
+            0.4078,
+            0.8461
+          ]
+        },
+        "onepass_hydro": {
+          "k": 9,
+          "n": 20,
+          "rate": 0.45,
+          "ci95": [
+            0.2306,
+            0.6847
+          ]
+        },
+        "onepass_cc": {
+          "k": 14,
+          "n": 20,
+          "rate": 0.7,
+          "ci95": [
+            0.4572,
+            0.8811
+          ]
+        },
+        "onepass_offtarget_any": {
+          "k": 5,
+          "n": 20,
+          "rate": 0.25,
+          "ci95": [
+            0.0866,
+            0.491
+          ]
+        },
+        "onepass_offtarget_top5": {
+          "k": 5,
+          "n": 20,
+          "rate": 0.25,
+          "ci95": [
+            0.0866,
+            0.491
+          ]
+        },
+        "onepass_harm_offtarget": {
+          "k": 4,
+          "n": 20,
+          "rate": 0.2,
+          "ci95": [
+            0.0573,
+            0.4366
+          ]
+        },
+        "onepass_skat_offtarget": {
+          "k": 1,
+          "n": 20,
+          "rate": 0.05,
+          "ci95": [
+            0.0013,
+            0.2487
+          ]
+        },
+        "stepdown_salt": {
+          "k": 13,
+          "n": 20,
+          "rate": 0.65,
+          "ci95": [
+            0.4078,
+            0.8461
+          ]
+        },
+        "stepdown_hydro": {
+          "k": 9,
+          "n": 20,
+          "rate": 0.45,
+          "ci95": [
+            0.2306,
+            0.6847
+          ]
+        },
+        "stepdown_cc": {
+          "k": 15,
+          "n": 20,
+          "rate": 0.75,
+          "ci95": [
+            0.509,
+            0.9134
+          ]
+        },
+        "stepdown_offtarget": {
+          "k": 4,
+          "n": 20,
+          "rate": 0.2,
+          "ci95": [
+            0.0573,
+            0.4366
+          ]
+        },
+        "stepdown_harm_offtarget": {
+          "k": 3,
+          "n": 20,
+          "rate": 0.15,
+          "ci95": [
+            0.0321,
+            0.3789
+          ]
+        },
+        "stepdown_skat_offtarget": {
+          "k": 1,
+          "n": 20,
+          "rate": 0.05,
+          "ci95": [
+            0.0013,
+            0.2487
+          ]
+        }
+      }
+    },
+    "ld_null": {
+      "n_reps": 20,
+      "elapsed_sec": 71.28661060333252,
+      "mean_cov": 0.12284479166666666,
+      "mean_n_cc": 7.5,
+      "rates": {
+        "onepass_salt": 0.0,
+        "onepass_hydro": 0.0,
+        "onepass_cc": 0.0,
+        "onepass_offtarget_any": 0.15,
+        "onepass_offtarget_top5": 0.15,
+        "onepass_harm_offtarget": 0.15,
+        "onepass_skat_offtarget": 0.0,
+        "stepdown_salt": 0.0,
+        "stepdown_hydro": 0.0,
+        "stepdown_cc": 0.0,
+        "stepdown_offtarget": 0.15,
+        "stepdown_harm_offtarget": 0.15,
+        "stepdown_skat_offtarget": 0.0
+      },
+      "rates_ci95": {
+        "onepass_salt": {
+          "k": 0,
+          "n": 20,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1684
+          ]
+        },
+        "onepass_hydro": {
+          "k": 0,
+          "n": 20,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1684
+          ]
+        },
+        "onepass_cc": {
+          "k": 0,
+          "n": 20,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1684
+          ]
+        },
+        "onepass_offtarget_any": {
+          "k": 3,
+          "n": 20,
+          "rate": 0.15,
+          "ci95": [
+            0.0321,
+            0.3789
+          ]
+        },
+        "onepass_offtarget_top5": {
+          "k": 3,
+          "n": 20,
+          "rate": 0.15,
+          "ci95": [
+            0.0321,
+            0.3789
+          ]
+        },
+        "onepass_harm_offtarget": {
+          "k": 3,
+          "n": 20,
+          "rate": 0.15,
+          "ci95": [
+            0.0321,
+            0.3789
+          ]
+        },
+        "onepass_skat_offtarget": {
+          "k": 0,
+          "n": 20,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1684
+          ]
+        },
+        "stepdown_salt": {
+          "k": 0,
+          "n": 20,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1684
+          ]
+        },
+        "stepdown_hydro": {
+          "k": 0,
+          "n": 20,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1684
+          ]
+        },
+        "stepdown_cc": {
+          "k": 0,
+          "n": 20,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1684
+          ]
+        },
+        "stepdown_offtarget": {
+          "k": 3,
+          "n": 20,
+          "rate": 0.15,
+          "ci95": [
+            0.0321,
+            0.3789
+          ]
+        },
+        "stepdown_harm_offtarget": {
+          "k": 3,
+          "n": 20,
+          "rate": 0.15,
+          "ci95": [
+            0.0321,
+            0.3789
+          ]
+        },
+        "stepdown_skat_offtarget": {
+          "k": 0,
+          "n": 20,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1684
+          ]
+        }
+      }
+    },
+    "ld_alt": {
+      "n_reps": 20,
+      "elapsed_sec": 142.71370601654053,
+      "mean_cov": 0.12260520833333333,
+      "mean_n_cc": 9.2,
+      "rates": {
+        "onepass_salt": 0.35,
+        "onepass_hydro": 0.4,
+        "onepass_cc": 0.6,
+        "onepass_offtarget_any": 0.2,
+        "onepass_offtarget_top5": 0.2,
+        "onepass_harm_offtarget": 0.2,
+        "onepass_skat_offtarget": 0.05,
+        "stepdown_salt": 0.45,
+        "stepdown_hydro": 0.45,
+        "stepdown_cc": 0.6,
+        "stepdown_offtarget": 0.3,
+        "stepdown_harm_offtarget": 0.25,
+        "stepdown_skat_offtarget": 0.05
+      },
+      "rates_ci95": {
+        "onepass_salt": {
+          "k": 7,
+          "n": 20,
+          "rate": 0.35,
+          "ci95": [
+            0.1539,
+            0.5922
+          ]
+        },
+        "onepass_hydro": {
+          "k": 8,
+          "n": 20,
+          "rate": 0.4,
+          "ci95": [
+            0.1912,
+            0.6395
+          ]
+        },
+        "onepass_cc": {
+          "k": 12,
+          "n": 20,
+          "rate": 0.6,
+          "ci95": [
+            0.3605,
+            0.8088
+          ]
+        },
+        "onepass_offtarget_any": {
+          "k": 4,
+          "n": 20,
+          "rate": 0.2,
+          "ci95": [
+            0.0573,
+            0.4366
+          ]
+        },
+        "onepass_offtarget_top5": {
+          "k": 4,
+          "n": 20,
+          "rate": 0.2,
+          "ci95": [
+            0.0573,
+            0.4366
+          ]
+        },
+        "onepass_harm_offtarget": {
+          "k": 4,
+          "n": 20,
+          "rate": 0.2,
+          "ci95": [
+            0.0573,
+            0.4366
+          ]
+        },
+        "onepass_skat_offtarget": {
+          "k": 1,
+          "n": 20,
+          "rate": 0.05,
+          "ci95": [
+            0.0013,
+            0.2487
+          ]
+        },
+        "stepdown_salt": {
+          "k": 9,
+          "n": 20,
+          "rate": 0.45,
+          "ci95": [
+            0.2306,
+            0.6847
+          ]
+        },
+        "stepdown_hydro": {
+          "k": 9,
+          "n": 20,
+          "rate": 0.45,
+          "ci95": [
+            0.2306,
+            0.6847
+          ]
+        },
+        "stepdown_cc": {
+          "k": 12,
+          "n": 20,
+          "rate": 0.6,
+          "ci95": [
+            0.3605,
+            0.8088
+          ]
+        },
+        "stepdown_offtarget": {
+          "k": 6,
+          "n": 20,
+          "rate": 0.3,
+          "ci95": [
+            0.1189,
+            0.5428
+          ]
+        },
+        "stepdown_harm_offtarget": {
+          "k": 5,
+          "n": 20,
+          "rate": 0.25,
+          "ci95": [
+            0.0866,
+            0.491
+          ]
+        },
+        "stepdown_skat_offtarget": {
+          "k": 1,
+          "n": 20,
+          "rate": 0.05,
+          "ci95": [
+            0.0013,
+            0.2487
+          ]
+        }
+      }
+    }
+  },
+  "scope_note": "Under block LD (rho=0.55), nuisance estimation-error leakage into 16-df Harmonic Wald produces mild finite-sample null inflation (~0.15; Clopper-Pearson 95% CI spans 0.05), while B^perp SKAT remains strictly calibrated (0.00). Step-down post-selection inference is heuristic (selection is fixed inside the wild bootstrap) and offers at most modest empirical gain over 1-pass."
+}

@@ -1,0 +1,685 @@
+{
+  "metadata": {
+    "script": "protdd_v01_gate.py",
+    "git_sha": "8cf16ca",
+    "scripts_dirty": false,
+    "python_version": "3.12.16",
+    "numpy_version": "2.5.5",
+    "scipy_version": "1.18.1",
+    "config": {
+      "reps_g124": 50,
+      "reps_g3": 25,
+      "fast": false,
+      "N_g12": 4000,
+      "L_g12": 16,
+      "N_g3": 5000,
+      "L_g3": 20,
+      "N_g4": 5000,
+      "L_g4": 16,
+      "n_boot_124": 400,
+      "n_boot_3": 300,
+      "alpha": 0.05
+    }
+  },
+  "config": {
+    "reps_g124": 50,
+    "reps_g3": 25,
+    "fast": false,
+    "N_g12": 4000,
+    "L_g12": 16,
+    "N_g3": 5000,
+    "L_g3": 20,
+    "N_g4": 5000,
+    "L_g4": 16,
+    "n_boot_124": 400,
+    "n_boot_3": 300,
+    "alpha": 0.05
+  },
+  "elapsed_sec": 641.8615379333496,
+  "gate1_gate2": {
+    "n_reps": 50,
+    "elapsed_sec": 227.31980109214783,
+    "gate1_null_fwer": {
+      "unstrat_WHT": 1.0,
+      "oof_no_neyman_grad": 0.04,
+      "oof_no_hinge": 0.06,
+      "hinge_only_rawy": 0.04,
+      "SIM_Neyman_k2": 0.04
+    },
+    "gate1_null_fwer_ci95": {
+      "unstrat_WHT": {
+        "k": 50,
+        "n": 50,
+        "rate": 1.0,
+        "ci95": [
+          0.9289,
+          1.0
+        ]
+      },
+      "oof_no_neyman_grad": {
+        "k": 2,
+        "n": 50,
+        "rate": 0.04,
+        "ci95": [
+          0.0049,
+          0.1371
+        ]
+      },
+      "oof_no_hinge": {
+        "k": 3,
+        "n": 50,
+        "rate": 0.06,
+        "ci95": [
+          0.0125,
+          0.1655
+        ]
+      },
+      "hinge_only_rawy": {
+        "k": 2,
+        "n": 50,
+        "rate": 0.04,
+        "ci95": [
+          0.0049,
+          0.1371
+        ]
+      },
+      "SIM_Neyman_k2": {
+        "k": 2,
+        "n": 50,
+        "rate": 0.04,
+        "ci95": [
+          0.0049,
+          0.1371
+        ]
+      }
+    },
+    "gate1_power": {
+      "SIM_Neyman_k2_power": 0.98,
+      "SIM_Neyman_k2_offtarget": 0.02
+    },
+    "gate1_power_ci95": {
+      "SIM_Neyman_k2_power": {
+        "k": 49,
+        "n": 50,
+        "rate": 0.98,
+        "ci95": [
+          0.8935,
+          0.9995
+        ]
+      },
+      "SIM_Neyman_k2_offtarget": {
+        "k": 1,
+        "n": 50,
+        "rate": 0.02,
+        "ci95": [
+          0.0005,
+          0.1065
+        ]
+      }
+    },
+    "gate2_null_fwer": {
+      "phi1_only_k3": 1.0,
+      "seq_phi2_k3": 0.06
+    },
+    "gate2_null_fwer_ci95": {
+      "phi1_only_k3": {
+        "k": 50,
+        "n": 50,
+        "rate": 1.0,
+        "ci95": [
+          0.9289,
+          1.0
+        ]
+      },
+      "seq_phi2_k3": {
+        "k": 3,
+        "n": 50,
+        "rate": 0.06,
+        "ci95": [
+          0.0125,
+          0.1655
+        ]
+      }
+    },
+    "gate2_power": {
+      "seq_phi2_k3_power": 0.9,
+      "seq_phi2_k3_offtarget_1pass": 0.98,
+      "seq_phi2_k3_offtarget_stepdown": 0.16
+    },
+    "gate2_power_ci95": {
+      "seq_phi2_k3_power": {
+        "k": 45,
+        "n": 50,
+        "rate": 0.9,
+        "ci95": [
+          0.7819,
+          0.9667
+        ]
+      },
+      "seq_phi2_k3_offtarget_1pass": {
+        "k": 49,
+        "n": 50,
+        "rate": 0.98,
+        "ci95": [
+          0.8935,
+          0.9995
+        ]
+      },
+      "seq_phi2_k3_offtarget_stepdown": {
+        "k": 8,
+        "n": 50,
+        "rate": 0.16,
+        "ci95": [
+          0.0717,
+          0.2911
+        ]
+      }
+    }
+  },
+  "gate3": {
+    "regime": "indep_alt",
+    "n_reps": 25,
+    "elapsed_sec": 228.85549807548523,
+    "mean_aa_pair_coverage": 0.10796947368421053,
+    "mean_cc_count": 9.68,
+    "median_testable_mut_cells": 4.0,
+    "max_testable_mut_cells": 14,
+    "rates": {
+      "full_cell_wald_salt": 0.0,
+      "full_cell_wald_hydro": 0.0,
+      "full_cell_wald_cc": 0.0,
+      "full_cell_wald_offtarget": 0.04,
+      "full_cell_score_vloc_salt": 0.0,
+      "full_cell_score_vloc_hydro": 0.08,
+      "full_cell_score_vloc_cc": 0.36,
+      "full_cell_score_vloc_offtarget": 0.0,
+      "harm16_salt": 0.76,
+      "harm16_hydro": 0.68,
+      "harm16_cc": 0.0,
+      "harm16_offtarget": 0.16,
+      "skat_salt": 0.0,
+      "skat_hydro": 0.0,
+      "skat_cc": 0.48,
+      "skat_offtarget": 0.04,
+      "unif_salt": 0.72,
+      "unif_hydro": 0.52,
+      "unif_cc": 0.4,
+      "unif_offtarget": 0.08
+    },
+    "rates_ci95": {
+      "full_cell_wald_salt": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "full_cell_wald_hydro": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "full_cell_wald_cc": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "full_cell_wald_offtarget": {
+        "k": 1,
+        "n": 25,
+        "rate": 0.04,
+        "ci95": [
+          0.001,
+          0.2035
+        ]
+      },
+      "full_cell_score_vloc_salt": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "full_cell_score_vloc_hydro": {
+        "k": 2,
+        "n": 25,
+        "rate": 0.08,
+        "ci95": [
+          0.0098,
+          0.2603
+        ]
+      },
+      "full_cell_score_vloc_cc": {
+        "k": 9,
+        "n": 25,
+        "rate": 0.36,
+        "ci95": [
+          0.1797,
+          0.5748
+        ]
+      },
+      "full_cell_score_vloc_offtarget": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "harm16_salt": {
+        "k": 19,
+        "n": 25,
+        "rate": 0.76,
+        "ci95": [
+          0.5487,
+          0.9064
+        ]
+      },
+      "harm16_hydro": {
+        "k": 17,
+        "n": 25,
+        "rate": 0.68,
+        "ci95": [
+          0.465,
+          0.8505
+        ]
+      },
+      "harm16_cc": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "harm16_offtarget": {
+        "k": 4,
+        "n": 25,
+        "rate": 0.16,
+        "ci95": [
+          0.0454,
+          0.3608
+        ]
+      },
+      "skat_salt": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "skat_hydro": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "skat_cc": {
+        "k": 12,
+        "n": 25,
+        "rate": 0.48,
+        "ci95": [
+          0.278,
+          0.6869
+        ]
+      },
+      "skat_offtarget": {
+        "k": 1,
+        "n": 25,
+        "rate": 0.04,
+        "ci95": [
+          0.001,
+          0.2035
+        ]
+      },
+      "unif_salt": {
+        "k": 18,
+        "n": 25,
+        "rate": 0.72,
+        "ci95": [
+          0.5061,
+          0.8793
+        ]
+      },
+      "unif_hydro": {
+        "k": 13,
+        "n": 25,
+        "rate": 0.52,
+        "ci95": [
+          0.3131,
+          0.722
+        ]
+      },
+      "unif_cc": {
+        "k": 10,
+        "n": 25,
+        "rate": 0.4,
+        "ci95": [
+          0.2113,
+          0.6133
+        ]
+      },
+      "unif_offtarget": {
+        "k": 2,
+        "n": 25,
+        "rate": 0.08,
+        "ci95": [
+          0.0098,
+          0.2603
+        ]
+      }
+    }
+  },
+  "gate3_indep_null": {
+    "regime": "indep_null",
+    "n_reps": 25,
+    "elapsed_sec": 163.6052050590515,
+    "mean_aa_pair_coverage": 0.1079542105263158,
+    "mean_cc_count": 9.68,
+    "median_testable_mut_cells": 4.0,
+    "max_testable_mut_cells": 14,
+    "rates": {
+      "full_cell_wald_salt": 0.0,
+      "full_cell_wald_hydro": 0.0,
+      "full_cell_wald_cc": 0.0,
+      "full_cell_wald_offtarget": 0.0,
+      "full_cell_score_vloc_salt": 0.0,
+      "full_cell_score_vloc_hydro": 0.0,
+      "full_cell_score_vloc_cc": 0.0,
+      "full_cell_score_vloc_offtarget": 0.04,
+      "harm16_salt": 0.0,
+      "harm16_hydro": 0.0,
+      "harm16_cc": 0.0,
+      "harm16_offtarget": 0.16,
+      "skat_salt": 0.0,
+      "skat_hydro": 0.0,
+      "skat_cc": 0.0,
+      "skat_offtarget": 0.0,
+      "unif_salt": 0.0,
+      "unif_hydro": 0.0,
+      "unif_cc": 0.0,
+      "unif_offtarget": 0.12
+    },
+    "rates_ci95": {
+      "full_cell_wald_salt": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "full_cell_wald_hydro": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "full_cell_wald_cc": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "full_cell_wald_offtarget": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "full_cell_score_vloc_salt": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "full_cell_score_vloc_hydro": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "full_cell_score_vloc_cc": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "full_cell_score_vloc_offtarget": {
+        "k": 1,
+        "n": 25,
+        "rate": 0.04,
+        "ci95": [
+          0.001,
+          0.2035
+        ]
+      },
+      "harm16_salt": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "harm16_hydro": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "harm16_cc": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "harm16_offtarget": {
+        "k": 4,
+        "n": 25,
+        "rate": 0.16,
+        "ci95": [
+          0.0454,
+          0.3608
+        ]
+      },
+      "skat_salt": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "skat_hydro": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "skat_cc": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "skat_offtarget": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "unif_salt": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "unif_hydro": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "unif_cc": {
+        "k": 0,
+        "n": 25,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1372
+        ]
+      },
+      "unif_offtarget": {
+        "k": 3,
+        "n": 25,
+        "rate": 0.12,
+        "ci95": [
+          0.0255,
+          0.3122
+        ]
+      }
+    }
+  },
+  "gate4": {
+    "n_reps": 50,
+    "elapsed_sec": 22.06967830657959,
+    "mean_alpha_hat": 1.063951108675379,
+    "rates": {
+      "naive_diff_shared_fwer": 1.0,
+      "naive_diff_all_null_fwer": 1.0,
+      "dd_shared_fwer": 0.0,
+      "dd_all_null_fwer": 0.06,
+      "dd_power_p1": 1.0,
+      "dd_power_p2": 1.0,
+      "dd_power_both": 1.0
+    },
+    "rates_ci95": {
+      "naive_diff_shared_fwer": {
+        "k": 50,
+        "n": 50,
+        "rate": 1.0,
+        "ci95": [
+          0.9289,
+          1.0
+        ]
+      },
+      "naive_diff_all_null_fwer": {
+        "k": 50,
+        "n": 50,
+        "rate": 1.0,
+        "ci95": [
+          0.9289,
+          1.0
+        ]
+      },
+      "dd_shared_fwer": {
+        "k": 0,
+        "n": 50,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.0711
+        ]
+      },
+      "dd_all_null_fwer": {
+        "k": 3,
+        "n": 50,
+        "rate": 0.06,
+        "ci95": [
+          0.0125,
+          0.1655
+        ]
+      },
+      "dd_power_p1": {
+        "k": 50,
+        "n": 50,
+        "rate": 1.0,
+        "ci95": [
+          0.9289,
+          1.0
+        ]
+      },
+      "dd_power_p2": {
+        "k": 50,
+        "n": 50,
+        "rate": 1.0,
+        "ci95": [
+          0.9289,
+          1.0
+        ]
+      },
+      "dd_power_both": {
+        "k": 50,
+        "n": 50,
+        "rate": 1.0,
+        "ci95": [
+          0.9289,
+          1.0
+        ]
+      }
+    }
+  },
+  "scope_note": "Gate 1 ablations show that projecting out a flexible nonlinear function of phi_hat (y - yhat or H_phi) drives 1.00->0.04 on low-dim P=16. Gate 3 uses matched v_loc(phi) heteroscedastic studentization for cell-wise score (median ~3 testable mutant cells/pair, not 361 df), reports both pure-null (gate3_indep_null) and alternative (gate3) panels including combined `unif`, and transparently notes where harmonic/unif power or alt off-target rates miss the pre-registered >0.80 / <=0.05 point targets at n=25."
+}

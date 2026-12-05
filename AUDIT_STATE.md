@@ -1,41 +1,42 @@
 # Audit State & Mode Ledger (`AUDIT_STATE.md`) — `weft-scalefree`
 
 > **Governance Mode:** Two-Speed `SANDBOX` → Builder-Submitted `CONFIRMATORY` (`AGENTS.md` §3 — Zero Mechanical `500-LOC` `AUDIT_DEBT` Halts).
-> **Last Updated:** 2026-12-04 (Repo scaffolded; staged to receive `AUDIT 1`-cleared modules from `weft-hillclimb` Tracks `01`, `04`, and `06`.)
+> **Last Updated:** 2026-12-05 (All 3 upstream tracks cleared `AUDIT 1` and migrated verbatim into `legacy/` [`97` files, `2.06 MB`]; repo flipped to **ACTIVE UNIFICATION `SANDBOX`**!)
 
 ---
 
 ## Current Status
-- **Project:** `weft-scalefree` — Unified Scale-Free, Calibrated Higher-Order Sequence Epistasis & Causal Interaction Graphs (`04_weft_scalefree` + `01_weft_skeleton` + `06_weft_protdd`)
-- **Active Governance Mode:** **`PRE-INTAKE (WAITING ON WEFT-HILLCLIMB AUDIT 1 CLEARANCE FOR TRACKS 01, 04, 06)`**
-- **Current Version:** `v0.0` (Scaffold & Blueprint)
-- **Held-Out Vaults:** **`VAL_DEV` = SEALED (UNTOUCHED)** | **`VAULT_FINAL` = SEALED (UNTOUCHED)** *(Will inherit exact SHA256-locked manifests verbatim from `weft-hillclimb/workspaces/{01,04,06}/splits/SPLIT_PROTOCOL.md` upon intake.)*
-- **Compute Target:** Local WSL2 (`<= 12T × 1h`, `< 10 GB` VRAM, `< 12 GB` RAM, `< 15 GB` raw scratch); AWS EC2 Spot (`~/.ssh/motif-claude.pem`, untracked) for heavier sweeps only after `AUDIT 1` clears.
-- **Open Claude Fable Steers:** `NONE`
+- **Project:** `weft-scalefree` — Unified Scale-Free, Calibrated Higher-Order Sequence Epistasis & Causal Interaction Graphs (`WEFT v1` core + `04_weft_scalefree` + `01_weft_skeleton` + `06_weft_protdd`)
+- **Active Governance Mode:** **`Mode A — SANDBOX (UNIFICATION ACTIVE ON DEV ONLY)`**
+- **Current Version:** `v0.0-intake` (Complete verbatim legacy migration at `legacy/PROVENANCE.md` & `legacy/SHA256SUMS.txt`)
+- **Held-Out Vaults:** **`VAL_DEV` = 100% SEALED (UNTOUCHED)** | **`VAULT_FINAL` = 100% SEALED (UNTOUCHED)** *(Must lock unified intersection `splits/SPLIT_PROTOCOL.md` + `VAL_DEV_OPENED.lock` sentinel in `v0.1` before running any unified `DEV` benchmark!)*
+- **Compute Target:** Local WSL2 (`<= 12T × 1h`, `< 10 GB` VRAM, `< 12 GB` RAM, `< 15 GB` raw scratch); AWS EC2 Spot (`~/.ssh/motif-claude.pem`, untracked) only if needed after unified `AUDIT 1` clears.
+- **Open Unified Claude Fable Steers:** `NONE` *(Carry-forward upstream `[WORDING]` steers tracked cleanly below!)*
 
 ---
 
-## Upstream `weft-hillclimb` Intake Checklist
+## Upstream `weft-hillclimb` Intake Status (ALL 3 CLEARED & MIGRATED!)
 
-| Upstream Pillar | Source Workspace | Required Intake Condition | Status |
-|---|---|---|---|
-| **Pillar 1 (`04_weft_scalefree`)** | `weft-hillclimb/workspaces/04_weft_scalefree/` | `AUDIT 1` Cleared + SHA256 `SPLIT_PROTOCOL.md` locked | `AWAITING AUDIT 1` |
-| **Pillar 2 (`01_weft_skeleton`)** | `weft-hillclimb/workspaces/01_weft_skeleton/` | `AUDIT 1` Cleared + SHA256 `SPLIT_PROTOCOL.md` locked | `AWAITING AUDIT 1` |
-| **Pillar 3 & 4 (`06_weft_protdd`)** | `weft-hillclimb/workspaces/06_weft_protdd/` | `AUDIT 1` Cleared + SHA256 `SPLIT_PROTOCOL.md` locked | `AWAITING AUDIT 1` |
-
----
-
-## Confirmatory Audit Progress (Unified Repo)
-
-| Gate | Scope | Status | Commit | Handoff |
+| Upstream Pillar | Frozen Commits (`weft-hillclimb`) | Upstream `AUDIT 1` Verdict | Migrated Archive (`legacy/`) | Carry-Forward `[WORDING]` Steers |
 |---|---|---|---|---|
-| **`AUDIT 1`** | Unified `DEV` Freeze Verification (`ScaleFree-Skeleton`, exact $2^3$ conjoint LP on `CR9114`/`Omicron`, Matched-Fisher `dd` on `Wong 2018`, HARPE junction vs. interior split) | `PENDING INTAKE` | — | — |
-| **`AUDIT 2`** | Single-Shot `VAL_DEV` Replication across all inherited splits | `LOCKED` | — | — |
-| **`AUDIT 3`** | Single-Shot `VAULT_FINAL` Confirmation + Sense & Equation Audit + Release Trio | `LOCKED` | — | — |
+| **Pillar 1 (`04_weft_scalefree`)** | `8bdc80f` / `beb4baa` / `f2c506a` | **`GO — CLEARED (Pass 3)`** | `legacy/04_weft_scalefree/` + `legacy/audit/AUDIT_LOG_04_*.md` | `T04-S21` (`VAL_DEV_OPENED.lock`), `T04-S22` (re-audit unified runner); O.J.R. waivers `S2/S3/S5` |
+| **Pillar 2 (`01_weft_skeleton`)** | `6fe0f1a` / `4ee71fc` / `a5d50ba` | **`GO — CLEARED (Pass 3)`** | `legacy/01_weft_skeleton/` + `legacy/audit/AUDIT_LOG_01_*.md` | `T01-S19` (enforce hashes/clean tree/lock sentinel), `T01-S20` (doc cleanup) |
+| **Pillar 3 (`06_weft_protdd`)** | `93051e9` / `90d3a61` / `1358070` / `91939fe` | **`GO — CLEARED (Pass 3, O.J.R. exception)`** | `legacy/06_weft_protdd/` + `legacy/audit/AUDIT_LOG_06_*.md` + `AUDIT_06_*_PASS3_*.md` | `T06-S59` (dynamic notes), `T06-S60` (exploratory `S33`), `T06-S61a–d` (statistical caveats); O.J.R. waivers `S10/S19/S27/S41/S51` |
 
 ---
 
-## Active & Historical Steer Triage
+## Confirmatory Audit Progress (Unified `weft-scalefree` Repo)
+
+| Gate | Scope (`ROADMAP.md`) | Status | Commit | Handoff |
+|---|---|---|---|---|
+| **`v0.1 → v0.3` (`SANDBOX`)** | Unified intersection splits + `src/weft_scalefree/` + `ScaleFree-Skeleton` + $2^3$ binary conjoint certificates + HARPE junction-vs-interior audit + parity verifier + fresh internal review | **`ACTIVE — READY TO START`** | — | — |
+| **`AUDIT 1` (`CONFIRMATORY`)** | Unified `DEV` Freeze Verification + Locked One-Shot `VAL_DEV` Runner (`T04-S22`) | `NOT YET SUBMITTED` | — | — |
+| **`AUDIT 2` (`CONFIRMATORY`)** | Single-Shot Unified `VAL_DEV` Replication (`VAL_DEV_OPENED.lock` sentinel) | `LOCKED` | — | — |
+| **`AUDIT 3` (`CONFIRMATORY`)** | Single-Shot Unified `VAULT_FINAL` Confirmation + Sense & Equation Audit + Release Trio | `LOCKED` | — | — |
+
+---
+
+## Active & Historical Steer Triage (Unified Repo)
 | Steer # | Pass | Triage Tag | Summary | Status | Verified Commit |
 |---:|---:|---|---|---|---|
-| — | — | — | *No confirmatory audits submitted yet.* | — | — |
+| — | — | — | *No unified confirmatory audits submitted yet. Upstream carry-forward `[WORDING]` steers (`T01-S19..S20`, `T04-S21..S22`, `T06-S59..S61`) are logged in `legacy/PROVENANCE.md` §2 and will be closed cleanly in `v0.1–v0.3`.* | — | — |

@@ -5,17 +5,21 @@
 
 ---
 
-## 1. Repository Identity & Intake Gate
-- **Project:** `weft-scalefree` — Unified flagship repository merging `04_weft_scalefree` + `01_weft_skeleton` + `06_weft_protdd` (*Scale-Free, Calibrated Higher-Order Sequence Epistasis & Causal Interaction Graphs*).
-- **Strict Intake Gate:** Do **NOT** copy half-audited code or alter frozen commits inside `~/code/weft-hillclimb` while `01_weft_skeleton`, `04_weft_scalefree`, or `06_weft_protdd` are undergoing `AUDIT 1` review! Begin unification once all three have cleared `AUDIT 1` (or on O.J.R.'s explicit go-ahead), importing their exact SHA256-locked `SPLIT_PROTOCOL.md` vault manifests verbatim so **`VAL_DEV` and `VAULT_FINAL` remain 100% sealed across the handoff**.
+## 1. Repository Identity & Active Unification Scope
+- **Project:** `weft-scalefree` — Unified flagship Paper-1 methods repository consolidating `WEFT v1` Layer-0 core math + `04_weft_scalefree` + `01_weft_skeleton` + `06_weft_protdd` (*Scale-Free, Calibrated Higher-Order Sequence Epistasis & Causal Interaction Graphs*).
+- **Intake Completed (`legacy/PROVENANCE.md`):** All three upstream tracks cleared `AUDIT 1` (`GO`) in `~/code/weft-hillclimb` (`91939fe`) and have been archived verbatim in **`legacy/`** (`97` files, SHA256-locked in `legacy/SHA256SUMS.txt`). **Treat `legacy/` as strictly READ-ONLY — NEVER edit files inside `legacy/`!** Build all unified code cleanly in `src/weft_scalefree/`, `scripts/`, `splits/`, and `results/`, following [`ROADMAP.md`](ROADMAP.md).
+- **Mandatory Carry-Forward Steers:** Close every upstream carry-forward `[WORDING]` steer listed in `legacy/PROVENANCE.md` §2 (`T01-S19..S20`, `T04-S21..S22`, `T06-S59..S61`) cleanly before submitting unified `AUDIT 1`.
 
 ---
 
 ## 2. Non-Negotiable Standing Rules
 1. **ZERO CRISPR Real-Data Analyses:** Never analyze Cas9/Cas13/PAM/CRISPR editing mechanics anywhere in this repo.
-2. **NEVER Mutate `~/code/WEFT` or `~/code/weft-hillclimb`:** Read source modules from `weft-hillclimb` strictly read-only when migrating into `src/weft_scalefree/`.
-3. **Reuse Shared Local Data (Never Re-Download):** Reuse `/home/oliver/data/weft_shared/` and staged read-only datasets (`HARPE`, `Wong 2018`, `CR9114`, `Omicron`, `Emibetuzumab/PSERM`, `Dorado Arm-1B`).
-4. **Two-Vault Split Law (`DEV` / `VAL_DEV` / `VAULT_FINAL`):** Inherit exact SHA256-locked splits in `splits/SPLIT_PROTOCOL.md` verbatim from `weft-hillclimb` (never re-randomize splits!). Put the **`VAL_DEV` / `VAULT_FINAL` exclusion guard as the very first statement** in every data loader loop. **`VAL_DEV` and `VAULT_FINAL` remain physically sealed throughout `SANDBOX`.**
+2. **NEVER Mutate `legacy/`, `~/code/WEFT`, or `~/code/weft-hillclimb`:** Read upstream modules strictly read-only when building `src/weft_scalefree/`.
+3. **Reuse Shared Local Data (Never Re-Download):** Reuse `/home/oliver/data/weft_shared/` and staged read-only datasets (`HARPE`, `Wong 2018`, `APOBEC3A`, `CR9114`, `Omicron`, `Emibetuzumab/PSERM`, `Dorado Arm-1B` — verify against `legacy/06_weft_protdd/splits/SHA256SUMS`, `legacy/04_weft_scalefree/splits/SPLIT_PROTOCOL.md`, and `legacy/01_weft_skeleton/splits/SPLIT_PROTOCOL.md`).
+4. **Two-Vault Strict Intersection Split Law (`DEV` / `VAL_DEV` / `VAULT_FINAL`):**
+   - For **`HARPE DPR` and `Wong 2018`** (where Tracks `01` and `04` used different salts), define unified splits strictly by **set intersection**: `VAULT_FINAL_unified = VF(01) ∩ VF(04)` and `VAL_DEV_unified` strictly outside `DEV(01) ∪ DEV(04)` and outside `VAULT_FINAL_unified` (zero rows ever touched on `DEV` by either chat!).
+   - For non-overlapping datasets (`Arm-1B`, `APOBEC3A`, `CR9114`, `Omicron`, `PSERM`), inherit upstream splits 1-to-1 verbatim!
+   - Lock everything in `splits/SPLIT_PROTOCOL.md` + `splits/SHA256SUMS`, enforce a **first-line vault exclusion guard** in every loader loop, and implement the **`T01-S19` / `T04-S21` pre-read `VAL_DEV_OPENED.lock` sentinel** + runtime hash & clean-tree enforcement in `src/weft_scalefree/vault_guard.py`. **`VAL_DEV` and `VAULT_FINAL` remain physically sealed throughout `SANDBOX`!**
 5. **Oracle-Fail & Anti-Mirage Discipline (`docs/META_PLAN.md` §3.7 Rules 1–9):**
    - Every synthetic & real null panel MUST include an **oracle-fail check** proving naive/unadjusted methods fail on it;
    - **Mandatory HARPE Junction Guard (`weft-audit` Steer 31):** Always decompose HARPE DPR pair/triplet hits into **junction-touching (`+17`/`+35`)** vs. **strictly interior (`+18..+34`)** AND report sensitivity on strict `score > 0` rows;

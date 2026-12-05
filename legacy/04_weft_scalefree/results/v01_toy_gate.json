@@ -1,0 +1,202 @@
+{
+  "config": {
+    "reps": 20,
+    "boundary_reps": 80,
+    "n": 3000,
+    "L": 20,
+    "n_boot": 200,
+    "fast": false,
+    "profile": false,
+    "only_nulls": "",
+    "skip_boundaries": false
+  },
+  "elapsed_sec": 713.4142479896545,
+  "unit_checks": {
+    "ispline_max_deriv_err": 3.138143078729172e-10,
+    "lower_abort_mismatches": 0,
+    "alt2_carlson_stat": 0.0,
+    "alt2_acm_sse_unit_w": 0.5168934350215234,
+    "alt2_scott_additive": false
+  },
+  "cone_boundaries": {
+    "B1_flat_apex": {
+      "plugin": 0.025,
+      "gms": 0.05,
+      "envelope": 0.025
+    },
+    "B2_row_cliff_flat_col": {
+      "plugin": 0.0,
+      "gms": 0.05,
+      "envelope": 0.0
+    },
+    "B3_equal_grid_ties": {
+      "plugin": 0.0125,
+      "gms": 0.05,
+      "envelope": 0.0
+    },
+    "B4_70pct_dead_floor": {
+      "plugin": 0.1375,
+      "gms": 0.0875,
+      "envelope": 0.075
+    }
+  },
+  "nulls": {
+    "N01_exp3z": {
+      "WEFT_ANOVA": 1.0,
+      "Log_ANOVA": 1.0,
+      "Carlson_2x2": 0.0,
+      "GE_WEFT": 0.05,
+      "ACM_plugin": 0.0,
+      "ACM_gms": 0.0,
+      "ACM_envelope": 0.0,
+      "Unified_env": 0.0
+    },
+    "N02_relu_cube": {
+      "WEFT_ANOVA": 1.0,
+      "Log_ANOVA": 1.0,
+      "Carlson_2x2": 0.0,
+      "GE_WEFT": 0.05,
+      "ACM_plugin": 0.0,
+      "ACM_gms": 0.0,
+      "ACM_envelope": 0.0,
+      "Unified_env": 0.05
+    },
+    "N03_sigmoid": {
+      "WEFT_ANOVA": 1.0,
+      "Log_ANOVA": 0.6,
+      "Carlson_2x2": 0.0,
+      "GE_WEFT": 0.1,
+      "ACM_plugin": 0.0,
+      "ACM_gms": 0.0,
+      "ACM_envelope": 0.0,
+      "Unified_env": 0.05
+    },
+    "N04_hill6": {
+      "WEFT_ANOVA": 0.55,
+      "Log_ANOVA": 0.45,
+      "Carlson_2x2": 0.0,
+      "GE_WEFT": 0.05,
+      "ACM_plugin": 0.0,
+      "ACM_gms": 0.0,
+      "ACM_envelope": 0.0,
+      "Unified_env": 0.05
+    },
+    "N05_hard_clip": {
+      "WEFT_ANOVA": 0.15,
+      "Log_ANOVA": 1.0,
+      "Carlson_2x2": 0.0,
+      "GE_WEFT": 0.0,
+      "ACM_plugin": 0.05,
+      "ACM_gms": 0.0,
+      "ACM_envelope": 0.0,
+      "Unified_env": 0.0
+    },
+    "N06_binom_probit": {
+      "WEFT_ANOVA": 0.5,
+      "Log_ANOVA": 1.0,
+      "Carlson_2x2": 0.0,
+      "GE_WEFT": 0.05,
+      "ACM_plugin": 0.0,
+      "ACM_gms": 0.0,
+      "ACM_envelope": 0.0,
+      "Unified_env": 0.05
+    },
+    "N07_mult_lognorm": {
+      "WEFT_ANOVA": 1.0,
+      "Log_ANOVA": 0.1,
+      "Carlson_2x2": 0.0,
+      "GE_WEFT": 0.15,
+      "ACM_plugin": 0.0,
+      "ACM_gms": 0.0,
+      "ACM_envelope": 0.0,
+      "Unified_env": 0.1
+    },
+    "N08_staircase": {
+      "WEFT_ANOVA": 0.3,
+      "Log_ANOVA": 0.2,
+      "Carlson_2x2": 0.0,
+      "GE_WEFT": 0.1,
+      "ACM_plugin": 0.0,
+      "ACM_gms": 0.0,
+      "ACM_envelope": 0.0,
+      "Unified_env": 0.05
+    },
+    "N09_boxcox_neg05": {
+      "WEFT_ANOVA": 1.0,
+      "Log_ANOVA": 1.0,
+      "Carlson_2x2": 0.0,
+      "GE_WEFT": 0.05,
+      "ACM_plugin": 0.0,
+      "ACM_gms": 0.0,
+      "ACM_envelope": 0.0,
+      "Unified_env": 0.05
+    },
+    "N10_emp_cdf_strong_LD": {
+      "WEFT_ANOVA": 1.0,
+      "Log_ANOVA": 0.8,
+      "Carlson_2x2": 1.0,
+      "GE_WEFT": 0.0,
+      "ACM_plugin": 0.0,
+      "ACM_gms": 0.0,
+      "ACM_envelope": 0.0,
+      "Unified_env": 0.0,
+      "ACM_noLD_env": 1.0
+    }
+  },
+  "alternatives": {
+    "Alt1_crossover_WC": {
+      "power": {
+        "Carlson_2x2": 1.0,
+        "GE_WEFT": 1.0,
+        "ACM_plugin": 1.0,
+        "ACM_gms": 1.0,
+        "ACM_envelope": 1.0,
+        "Unified_env": 1.0
+      },
+      "offtarget_fwer": {
+        "Carlson_2x2": 0.0,
+        "GE_WEFT": 0.0,
+        "ACM_plugin": 0.0,
+        "ACM_gms": 0.0,
+        "ACM_envelope": 0.0,
+        "Unified_env": 0.0
+      }
+    },
+    "Alt2_noncrossover_DC": {
+      "power": {
+        "Carlson_2x2": 0.0,
+        "GE_WEFT": 1.0,
+        "ACM_plugin": 1.0,
+        "ACM_gms": 1.0,
+        "ACM_envelope": 1.0,
+        "Unified_env": 1.0
+      },
+      "offtarget_fwer": {
+        "Carlson_2x2": 0.0,
+        "GE_WEFT": 0.8,
+        "ACM_plugin": 0.0,
+        "ACM_gms": 0.0,
+        "ACM_envelope": 0.0,
+        "Unified_env": 0.7
+      }
+    },
+    "Alt3_order_preserving_bilinear": {
+      "power": {
+        "Carlson_2x2": 0.0,
+        "GE_WEFT": 1.0,
+        "ACM_plugin": 0.0,
+        "ACM_gms": 0.0,
+        "ACM_envelope": 0.0,
+        "Unified_env": 1.0
+      },
+      "offtarget_fwer": {
+        "Carlson_2x2": 0.0,
+        "GE_WEFT": 0.8,
+        "ACM_plugin": 0.0,
+        "ACM_gms": 0.0,
+        "ACM_envelope": 0.0,
+        "Unified_env": 0.75
+      }
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "config": {
+    "reps_2way": 20,
+    "reps_3way": 15,
+    "boundary_reps": 120,
+    "n_boot": 200
+  },
+  "elapsed_sec": 1353.9,
+  "unit_checks": {
+    "gram_nnls_max_err": 3.985700658404312e-14,
+    "fast_basis_orth_err": 4.440892098500626e-16,
+    "fast_basis_proj_err": 4.787836793695988e-16,
+    "scott_lp_3way_add_on_add": true,
+    "scott_lp_3way_pair_on_add": true,
+    "scott_lp_3way_add_on_pair": false,
+    "scott_lp_3way_pair_on_pair": true,
+    "scott_lp_3way_pair_on_xor": false,
+    "multistart_vs_exact_4x4_exact_frac": 0.42,
+    "multistart_vs_exact_4x4_median_rel_gap": 0.006733277405080215,
+    "multistart_vs_exact_4x4_p90_rel_gap": 0.12780344084666645,
+    "proj_3way_pair_sse_on_pair": 0.0,
+    "proj_3way_pair_sse_on_xor": 7.798180827529711,
+    "proj_3way_pair_ms_per_obs": 9.8,
+    "proj_3way_pair_ms_per_200boot": 217.6
+  },
+  "cone_boundaries": {
+    "B1_flat_apex": {
+      "plugin": 0.041666666666666664,
+      "gms": 0.06666666666666667,
+      "envelope": 0.03333333333333333
+    },
+    "B2_row_cliff_flat_col": {
+      "plugin": 0.016666666666666666,
+      "gms": 0.058333333333333334,
+      "envelope": 0.008333333333333333
+    },
+    "B3_equal_grid_ties": {
+      "plugin": 0.025,
+      "gms": 0.025,
+      "envelope": 0.0
+    },
+    "B4_70pct_dead_floor": {
+      "plugin": 0.11666666666666667,
+      "gms": 0.058333333333333334,
+      "envelope": 0.041666666666666664
+    }
+  },
+  "two_way_stepdown": {
+    "nulls": {
+      "N03_sigmoid": {
+        "GE_1pass": 0.05,
+        "GE_stepdown": 0.05,
+        "ACM_envelope": 0.0,
+        "Unified_stepdown": 0.0,
+        "elapsed_sec": 60.9
+      },
+      "N07_mult_lognorm": {
+        "GE_1pass": 0.0,
+        "GE_stepdown": 0.0,
+        "ACM_envelope": 0.0,
+        "Unified_stepdown": 0.0,
+        "elapsed_sec": 98.7
+      },
+      "N08_staircase": {
+        "GE_1pass": 0.25,
+        "GE_stepdown": 0.25,
+        "ACM_envelope": 0.0,
+        "Unified_stepdown": 0.1,
+        "elapsed_sec": 73.1
+      },
+      "N10_emp_cdf_strong_LD": {
+        "GE_1pass": 0.1,
+        "GE_stepdown": 0.1,
+        "ACM_envelope": 0.0,
+        "Unified_stepdown": 0.0,
+        "elapsed_sec": 95.5
+      }
+    },
+    "alternatives": {
+      "Alt1_crossover_WC": {
+        "GE_1pass_pow": 1.0,
+        "GE_1pass_off": 0.2,
+        "GE_SD_pow": 1.0,
+        "GE_SD_off": 0.1,
+        "ACM_env_pow": 1.0,
+        "ACM_env_off": 0.0,
+        "Unif_SD_pow": 1.0,
+        "Unif_SD_off": 0.05,
+        "elapsed_sec": 76.5
+      },
+      "Alt2_noncrossover_DC": {
+        "GE_1pass_pow": 1.0,
+        "GE_1pass_off": 0.75,
+        "GE_SD_pow": 1.0,
+        "GE_SD_off": 0.05,
+        "ACM_env_pow": 1.0,
+        "ACM_env_off": 0.0,
+        "Unif_SD_pow": 1.0,
+        "Unif_SD_off": 0.05,
+        "elapsed_sec": 76.1
+      },
+      "Alt3_order_preserving_bilinear": {
+        "GE_1pass_pow": 1.0,
+        "GE_1pass_off": 0.9,
+        "GE_SD_pow": 1.0,
+        "GE_SD_off": 0.05,
+        "ACM_env_pow": 0.0,
+        "ACM_env_off": 0.0,
+        "Unif_SD_pow": 1.0,
+        "Unif_SD_off": 0.05,
+        "elapsed_sec": 68.1
+      }
+    }
+  },
+  "three_way_gate": {
+    "Null3A_pure_add_sigmoid_floor": {
+      "oracle_phi1_GE3": 0.06666666666666667,
+      "ACM3_add_env": 0.0,
+      "ACM3_pair_env": 0.0,
+      "GE3_seq_phi2": 0.13333333333333333,
+      "elapsed_sec": 171.8
+    },
+    "Null3B_strong_order2_leakage": {
+      "oracle_phi1_GE3": 1.0,
+      "ACM3_add_env": 1.0,
+      "ACM3_pair_env": 0.0,
+      "GE3_seq_phi2": 0.0,
+      "elapsed_sec": 153.2
+    },
+    "Alt3A_nonremovable_xor_triad": {
+      "oracle_phi1_GE3": 1.0,
+      "ACM3_add_env": 0.0,
+      "ACM3_pair_env": 1.0,
+      "GE3_seq_phi2": 1.0,
+      "ACM3_pair_offtarget": 0.0,
+      "GE3_1pass_offtarget": 0.4666666666666667,
+      "GE3_SD_offtarget": 0.06666666666666667,
+      "elapsed_sec": 158.9
+    },
+    "Alt3B_order_preserving_triad": {
+      "oracle_phi1_GE3": 1.0,
+      "ACM3_add_env": 0.0,
+      "ACM3_pair_env": 0.4666666666666667,
+      "GE3_seq_phi2": 1.0,
+      "ACM3_pair_offtarget": 0.0,
+      "GE3_1pass_offtarget": 0.7333333333333333,
+      "GE3_SD_offtarget": 0.06666666666666667,
+      "elapsed_sec": 131.1
+    }
+  }
+}

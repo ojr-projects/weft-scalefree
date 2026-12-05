@@ -1,0 +1,156 @@
+{
+  "harpe_dpr_dev": {
+    "n_used": 15000,
+    "n_dev_full": 213416,
+    "hits_fwer_005": {
+      "WEFT_ANOVA_raw": 25,
+      "Log_ANOVA": 18,
+      "Carlson_2x2": 1,
+      "GE_WEFT": 21,
+      "ACM_L2_gms": 5,
+      "ACM_L2_envelope": 5
+    },
+    "partition_171_pairs": {
+      "removable_global_curvature_only": 5,
+      "shared_link_order_preserving_only": 16,
+      "certified_non_removable_acm": 5
+    },
+    "top_acm_certified": [
+      {
+        "dpr_pos": [
+          17,
+          18
+        ],
+        "sep": 1,
+        "T_acm": 87.99,
+        "p_acm_env": 0.0033,
+        "T_ge": 234.88,
+        "p_ge": 0.0033
+      },
+      {
+        "dpr_pos": [
+          27,
+          29
+        ],
+        "sep": 2,
+        "T_acm": 58.14,
+        "p_acm_env": 0.0033,
+        "T_ge": 92.29,
+        "p_ge": 0.0033
+      },
+      {
+        "dpr_pos": [
+          18,
+          19
+        ],
+        "sep": 1,
+        "T_acm": 39.69,
+        "p_acm_env": 0.0033,
+        "T_ge": 80.72,
+        "p_ge": 0.0033
+      },
+      {
+        "dpr_pos": [
+          30,
+          31
+        ],
+        "sep": 1,
+        "T_acm": 36.56,
+        "p_acm_env": 0.0033,
+        "T_ge": 60.04,
+        "p_ge": 0.0033
+      },
+      {
+        "dpr_pos": [
+          31,
+          32
+        ],
+        "sep": 1,
+        "T_acm": 27.45,
+        "p_acm_env": 0.0133,
+        "T_ge": 51.09,
+        "p_ge": 0.0033
+      },
+      {
+        "dpr_pos": [
+          19,
+          20
+        ],
+        "sep": 1,
+        "T_acm": 21.72,
+        "p_acm_env": 0.1395,
+        "T_ge": 70.36,
+        "p_ge": 0.0033
+      },
+      {
+        "dpr_pos": [
+          29,
+          30
+        ],
+        "sep": 1,
+        "T_acm": 19.86,
+        "p_acm_env": 0.2226,
+        "T_ge": 46.15,
+        "p_ge": 0.0033
+      },
+      {
+        "dpr_pos": [
+          30,
+          32
+        ],
+        "sep": 2,
+        "T_acm": 19.47,
+        "p_acm_env": 0.2392,
+        "T_ge": 48.25,
+        "p_ge": 0.0033
+      },
+      {
+        "dpr_pos": [
+          26,
+          27
+        ],
+        "sep": 1,
+        "T_acm": 19.31,
+        "p_acm_env": 0.2525,
+        "T_ge": 38.96,
+        "p_ge": 0.0066
+      },
+      {
+        "dpr_pos": [
+          34,
+          35
+        ],
+        "sep": 1,
+        "T_acm": 17.12,
+        "p_acm_env": 0.5017,
+        "T_ge": 46.63,
+        "p_ge": 0.0033
+      }
+    ],
+    "shuffled_null": {
+      "ge_min_p": 0.7873754152823921,
+      "acm_env_min_p": 0.5514950166112956
+    },
+    "elapsed_sec": 34.881688833236694
+  },
+  "arm1b_psph_wga_dev": {
+    "bed_used": "Psph_WGA_Dorado.bed.part",
+    "n_used": 15000,
+    "n_thinned": 23647,
+    "n_pairs": 231,
+    "hits_fwer_005": {
+      "WEFT_ANOVA_raw": 60,
+      "Log_ANOVA": 9,
+      "Carlson_2x2": 0,
+      "GE_WEFT": 3,
+      "ACM_L2_gms": 0,
+      "ACM_L2_envelope": 0
+    },
+    "min_p_fwer": {
+      "WEFT_ANOVA_raw": 0.00398406374501992,
+      "GE_WEFT": 0.00796812749003984,
+      "ACM_L2_envelope": 0.6334661354581673
+    },
+    "elapsed_sec": 20.284339666366577
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "version": "v0.2",
+  "elapsed_seconds": 116.67,
+  "all_gates_pass": true,
+  "gate1_diamond_s2": {
+    "n_reps_diamond": 25,
+    "max_pyth_res_diamond_s2": 2.886579864025407e-15,
+    "max_pyth_res_skewed_s2": 2.2343238370581275e-15,
+    "s2_diamond_mean_f1": 1.0,
+    "s2_total_diag_fp": 0,
+    "oracle_fail_s1_diamond_mean_f1": 0.8,
+    "oracle_fail_s1_total_diag_fp": 50,
+    "diag_s2_example": {
+      "cmi": 0.018302,
+      "delta2": 0.001326,
+      "d3_plus": 0.016975,
+      "pyth_res": 1.700029006457271e-16,
+      "p_cmi_s2": 0.103,
+      "stratum_diag": {
+        "k_strata": 16,
+        "n_total": 5000.0,
+        "n_populated_strata": 16,
+        "n_informative_strata": 16,
+        "frac_informative_n": 1.0,
+        "total_active_df": 144,
+        "eff_stratum_n": 312.5,
+        "kish_n_strata": 8.96,
+        "min_informative_stratum_n": 136.0,
+        "n_per_active_df": 34.72
+      }
+    },
+    "conserved_diamond_sparsity_curve": [
+      {
+        "n_seq": 500,
+        "n_reps": 200,
+        "mean_major_allele_freq": 0.9417,
+        "null_diag_fpr_alpha05": 0.065,
+        "true_edge_power_alpha05": 0.495,
+        "mean_eff_stratum_n": 138.02,
+        "mean_n_informative_strata": 3.79,
+        "mean_n_per_active_df": 63.33
+      },
+      {
+        "n_seq": 2000,
+        "n_reps": 200,
+        "mean_major_allele_freq": 0.9419,
+        "null_diag_fpr_alpha05": 0.075,
+        "true_edge_power_alpha05": 0.905,
+        "mean_eff_stratum_n": 338.77,
+        "mean_n_informative_strata": 5.97,
+        "mean_n_per_active_df": 125.88
+      },
+      {
+        "n_seq": 5000,
+        "n_reps": 200,
+        "mean_major_allele_freq": 0.9415,
+        "null_diag_fpr_alpha05": 0.05,
+        "true_edge_power_alpha05": 1.0,
+        "mean_eff_stratum_n": 715.24,
+        "mean_n_informative_strata": 7.08,
+        "mean_n_per_active_df": 232.56
+      },
+      {
+        "n_seq": 20000,
+        "n_reps": 200,
+        "mean_major_allele_freq": 0.9413,
+        "null_diag_fpr_alpha05": 0.055,
+        "true_edge_power_alpha05": 1.0,
+        "mean_eff_stratum_n": 2288.34,
+        "mean_n_informative_strata": 8.77,
+        "mean_n_per_active_df": 710.76
+      }
+    ],
+    "gate1_pass": true
+  },
+  "gate2_twosample": {
+    "max_pyth_res": 3.774758283725532e-15,
+    "mediator_null": {
+      "n_seq": 5000,
+      "n_reps": 200,
+      "cond_g_fpr": 0.065,
+      "cond_delta2_y_fpr": 0.045,
+      "cond_d3_y_fpr": 0.06,
+      "oracle_fail_unconditioned_2x4x4_fpr": 1.0
+    },
+    "power_curve": [
+      {
+        "n_seq": 500,
+        "n_reps": 50,
+        "pure2_delta2_power": 0.46,
+        "pure2_d3_fpr": 0.06,
+        "pure3_d3_power": 0.82,
+        "pure3_delta2_fpr": 0.06,
+        "mean_eff_stratum_n_pure2": 125.0,
+        "mean_eff_stratum_n_pure3": 125.0
+      },
+      {
+        "n_seq": 1000,
+        "n_reps": 50,
+        "pure2_delta2_power": 0.8,
+        "pure2_d3_fpr": 0.04,
+        "pure3_d3_power": 0.98,
+        "pure3_delta2_fpr": 0.04,
+        "mean_eff_stratum_n_pure2": 250.0,
+        "mean_eff_stratum_n_pure3": 250.0
+      },
+      {
+        "n_seq": 2000,
+        "n_reps": 50,
+        "pure2_delta2_power": 1.0,
+        "pure2_d3_fpr": 0.02,
+        "pure3_d3_power": 1.0,
+        "pure3_delta2_fpr": 0.1,
+        "mean_eff_stratum_n_pure2": 500.0,
+        "mean_eff_stratum_n_pure3": 500.0
+      },
+      {
+        "n_seq": 5000,
+        "n_reps": 50,
+        "pure2_delta2_power": 1.0,
+        "pure2_d3_fpr": 0.04,
+        "pure3_d3_power": 1.0,
+        "pure3_delta2_fpr": 0.08,
+        "mean_eff_stratum_n_pure2": 1250.0,
+        "mean_eff_stratum_n_pure3": 1250.0
+      },
+      {
+        "n_seq": 10000,
+        "n_reps": 50,
+        "pure2_delta2_power": 1.0,
+        "pure2_d3_fpr": 0.06,
+        "pure3_d3_power": 1.0,
+        "pure3_delta2_fpr": 0.02,
+        "mean_eff_stratum_n_pure2": 2500.0,
+        "mean_eff_stratum_n_pure3": 2500.0
+      },
+      {
+        "n_seq": 25000,
+        "n_reps": 50,
+        "pure2_delta2_power": 1.0,
+        "pure2_d3_fpr": 0.02,
+        "pure3_d3_power": 1.0,
+        "pure3_delta2_fpr": 0.04,
+        "mean_eff_stratum_n_pure2": 6250.0,
+        "mean_eff_stratum_n_pure3": 6250.0
+      },
+      {
+        "n_seq": 50000,
+        "n_reps": 50,
+        "pure2_delta2_power": 1.0,
+        "pure2_d3_fpr": 0.06,
+        "pure3_d3_power": 1.0,
+        "pure3_delta2_fpr": 0.06,
+        "mean_eff_stratum_n_pure2": 12500.0,
+        "mean_eff_stratum_n_pure3": 12500.0
+      }
+    ],
+    "gate2_pass": true
+  },
+  "gate3_secant": {
+    "n_seq": 5000,
+    "n_reps_per_regime": 40,
+    "population_checks": {
+      "mix2_balanced": {
+        "pop_d3": 0.004026,
+        "pop_max_sigma3": 0.0
+      },
+      "mix2_90_10": {
+        "pop_d3": 0.006598,
+        "pop_max_sigma3": 0.0
+      },
+      "synergy_z4": {
+        "pop_d3": 0.237224,
+        "pop_max_sigma3": 0.05413
+      },
+      "synergy_bin_xor": {
+        "pop_d3": 0.195787,
+        "pop_max_sigma3": 0.0
+      }
+    },
+    "regimes": {
+      "mix2_balanced": {
+        "is_true_synergy": false,
+        "n_reps": 40,
+        "oracle_fail_naive_d3_call_rate": 1.0,
+        "weft_secant_call_rate": 0.025,
+        "mean_ntf2_kl_residual": 0.004408,
+        "mean_max_sigma3": 0.004454
+      },
+      "mix2_90_10": {
+        "is_true_synergy": false,
+        "n_reps": 40,
+        "oracle_fail_naive_d3_call_rate": 1.0,
+        "weft_secant_call_rate": 0.025,
+        "mean_ntf2_kl_residual": 0.004253,
+        "mean_max_sigma3": 0.00441
+      },
+      "synergy_z4": {
+        "is_true_synergy": true,
+        "n_reps": 40,
+        "oracle_fail_naive_d3_call_rate": 1.0,
+        "weft_secant_call_rate": 1.0,
+        "mean_ntf2_kl_residual": 0.21458,
+        "mean_max_sigma3": 0.05476
+      },
+      "synergy_bin_xor": {
+        "is_true_synergy": true,
+        "n_reps": 40,
+        "oracle_fail_naive_d3_call_rate": 1.0,
+        "weft_secant_call_rate": 1.0,
+        "mean_ntf2_kl_residual": 0.152473,
+        "mean_max_sigma3": 0.007853
+      }
+    },
+    "overall_synergy_vs_mixture": {
+      "tp": 80,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.9756,
+      "recall": 1.0,
+      "f1": 0.9877
+    },
+    "gate3_pass": true
+  }
+}
