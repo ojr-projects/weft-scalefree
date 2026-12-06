@@ -558,6 +558,18 @@ def assert_arm1b_allowed(token_or_path: str, allowed_split: str = "dev") -> None
         raise ValueError(f"allowed_split must be 'dev' or 'val_dev', got {allowed_split!r}")
 
 
+def assert_sandbox_dev_only(repo_root: Optional[Path] = None) -> None:
+    """Assert Mode A SANDBOX state: neither VAL_DEV nor VAULT_FINAL lock sentinel exists."""
+    root = Path(repo_root) if repo_root is not None else REPO_ROOT
+    splits_dir = root / "splits"
+    for lock_name in ("VAL_DEV_OPENED.lock", "VAULT_FINAL_OPENED.lock"):
+        lock_path = splits_dir / lock_name
+        if lock_path.exists():
+            raise VaultAlreadyOpenedError(
+                f"SANDBOX guard triggered: {lock_path} exists; held-out vault is no longer sealed."
+            )
+
+
 __all__ = [
     "ARM1B_VAL_DEV_TOKENS",
     "ARM1B_VAULT_FINAL_TOKENS",
@@ -578,6 +590,7 @@ __all__ = [
     "WONG_SALT_04",
     "acquire_vault_unseal_lock",
     "assert_arm1b_allowed",
+    "assert_sandbox_dev_only",
     "collect_git_provenance",
     "cr9114_bucket",
     "cr9114_split",

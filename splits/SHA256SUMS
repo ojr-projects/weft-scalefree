@@ -1,6 +1,6 @@
 # Unified SHA256 Checksum Lock (weft-scalefree)
 # Sealed vault hashes are inherited verbatim from legacy/{01,04,06} without re-opening sealed files.
-067bd460d708ca75662ed073867d3f1c7a337c97d7fee5296908eb513e4f1fa5  splits/SPLIT_PROTOCOL.md
+edfd97ca505fc8bcf8284ebb0e98142e45a46da7852cb2eec16b2c9621e1766c  splits/SPLIT_PROTOCOL.md
 8ffae2cf9214945abbea818431bbfeacff54b9b2e7ea65466ea58e87e99379bd  splits/SHA256SUMS_PROTDD.txt
 d7e72bdd0606377440a222b6ff34937ae47fe00786da1cab37a42cb9816ded33  /home/oliver/code/weft-audit/splits/manifests/habitat3_harpe/harpe_dpr_cell_dev.tsv
 6f820cd5e06d8f956559afd87ec9ced68a20e76b2e9ca064f90caaa8e176d9d6  /home/oliver/code/weft-audit/splits/manifests/habitat3_harpe/harpe_dpr_cell_val_dev.tsv

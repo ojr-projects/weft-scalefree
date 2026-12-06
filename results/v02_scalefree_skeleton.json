@@ -1,0 +1,1853 @@
+{
+  "version": "v0.2_integration_a_scalefree_skeleton",
+  "elapsed_seconds": 732.49,
+  "scope_note": "SANDBOX Integration A (DEV & synthetic only; VAL_DEV & VAULT_FINAL 100% SEALED): 5-regime ScaleFree-Skeleton gate (30 reps) held R2_chain_fork ij|k FWER at exp=0/30, censored=0/30 while FixedLink ANOVA rejected 30/30 and Berkson top-25% CMI rejected 30/30; HARPE DEV ACM-L2=9 pairs (junction=2, interior=7; score>0 interior=7); Wong BRCA2 regimes={'R0_additive': 35, 'R1_single_edge': 0, 'R2_chain_fork': 0, 'R3_pairwise_triangle': 0, 'R4_irreducible_3way': 0}; elapsed=732.49s.",
+  "fairness_note": "Computed fairness/scope metrics: vaults_sealed=VAL_DEV & VAULT_FINAL untouched; harpe_n_used=25000; harpe_vault_skipped=191792; wong_vault_skipped={'brca2_9nt': 8141, 'smn1_9nt': 8141, 'ikbkap_9nt': 8141}.",
+  "part1_synthetic_5regime_gate": {
+    "n_reps": 30,
+    "N": 4000,
+    "n_boot": 200,
+    "elapsed_sec": 461.31,
+    "results": {
+      "exp": {
+        "R0_additive": {
+          "n_reps": 30,
+          "exact_regime_recovery": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "classified_distribution": {
+            "R0_additive": 30,
+            "R1_single_edge": 0,
+            "R2_chain_fork": 0,
+            "R3_pairwise_triangle": 0,
+            "R4_irreducible_3way": 0
+          },
+          "reject_add_rate": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1157
+            ]
+          },
+          "reject_chain_ij_k_rate": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1157
+            ]
+          },
+          "reject_pair_rate": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1157
+            ]
+          },
+          "oracle_fail_fixed_link_anova_ij_k_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "hierarchy_violations": 0,
+          "max_hierarchy_diff": 0.0
+        },
+        "R1_single_edge": {
+          "n_reps": 30,
+          "exact_regime_recovery": {
+            "k": 29,
+            "n": 30,
+            "rate": 0.9667,
+            "ci95": [
+              0.8278,
+              0.9992
+            ]
+          },
+          "classified_distribution": {
+            "R0_additive": 0,
+            "R1_single_edge": 29,
+            "R2_chain_fork": 1,
+            "R3_pairwise_triangle": 0,
+            "R4_irreducible_3way": 0
+          },
+          "reject_add_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "reject_chain_ij_k_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "reject_pair_rate": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1157
+            ]
+          },
+          "oracle_fail_fixed_link_anova_ij_k_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "hierarchy_violations": 0,
+          "max_hierarchy_diff": 0.0
+        },
+        "R2_chain_fork": {
+          "n_reps": 30,
+          "exact_regime_recovery": {
+            "k": 29,
+            "n": 30,
+            "rate": 0.9667,
+            "ci95": [
+              0.8278,
+              0.9992
+            ]
+          },
+          "classified_distribution": {
+            "R0_additive": 0,
+            "R1_single_edge": 1,
+            "R2_chain_fork": 29,
+            "R3_pairwise_triangle": 0,
+            "R4_irreducible_3way": 0
+          },
+          "reject_add_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "reject_chain_ij_k_rate": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1157
+            ]
+          },
+          "reject_pair_rate": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1157
+            ]
+          },
+          "oracle_fail_fixed_link_anova_ij_k_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "hierarchy_violations": 0,
+          "max_hierarchy_diff": 0.0,
+          "oracle_fail_berkson_q75_layer0_cmi_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          }
+        },
+        "R3_pairwise_triangle": {
+          "n_reps": 30,
+          "exact_regime_recovery": {
+            "k": 28,
+            "n": 30,
+            "rate": 0.9333,
+            "ci95": [
+              0.7793,
+              0.9918
+            ]
+          },
+          "classified_distribution": {
+            "R0_additive": 1,
+            "R1_single_edge": 0,
+            "R2_chain_fork": 1,
+            "R3_pairwise_triangle": 28,
+            "R4_irreducible_3way": 0
+          },
+          "reject_add_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "reject_chain_ij_k_rate": {
+            "k": 28,
+            "n": 30,
+            "rate": 0.9333,
+            "ci95": [
+              0.7793,
+              0.9918
+            ]
+          },
+          "reject_pair_rate": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1157
+            ]
+          },
+          "oracle_fail_fixed_link_anova_ij_k_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "hierarchy_violations": 0,
+          "max_hierarchy_diff": 0.0
+        },
+        "R4_irreducible_3way": {
+          "n_reps": 30,
+          "exact_regime_recovery": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "classified_distribution": {
+            "R0_additive": 0,
+            "R1_single_edge": 0,
+            "R2_chain_fork": 0,
+            "R3_pairwise_triangle": 0,
+            "R4_irreducible_3way": 30
+          },
+          "reject_add_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "reject_chain_ij_k_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "reject_pair_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "oracle_fail_fixed_link_anova_ij_k_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "hierarchy_violations": 0,
+          "max_hierarchy_diff": 0.0
+        }
+      },
+      "censored": {
+        "R0_additive": {
+          "n_reps": 30,
+          "exact_regime_recovery": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "classified_distribution": {
+            "R0_additive": 30,
+            "R1_single_edge": 0,
+            "R2_chain_fork": 0,
+            "R3_pairwise_triangle": 0,
+            "R4_irreducible_3way": 0
+          },
+          "reject_add_rate": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1157
+            ]
+          },
+          "reject_chain_ij_k_rate": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1157
+            ]
+          },
+          "reject_pair_rate": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1157
+            ]
+          },
+          "oracle_fail_fixed_link_anova_ij_k_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "hierarchy_violations": 0,
+          "max_hierarchy_diff": 0.0
+        },
+        "R1_single_edge": {
+          "n_reps": 30,
+          "exact_regime_recovery": {
+            "k": 29,
+            "n": 30,
+            "rate": 0.9667,
+            "ci95": [
+              0.8278,
+              0.9992
+            ]
+          },
+          "classified_distribution": {
+            "R0_additive": 1,
+            "R1_single_edge": 29,
+            "R2_chain_fork": 0,
+            "R3_pairwise_triangle": 0,
+            "R4_irreducible_3way": 0
+          },
+          "reject_add_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "reject_chain_ij_k_rate": {
+            "k": 29,
+            "n": 30,
+            "rate": 0.9667,
+            "ci95": [
+              0.8278,
+              0.9992
+            ]
+          },
+          "reject_pair_rate": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1157
+            ]
+          },
+          "oracle_fail_fixed_link_anova_ij_k_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "hierarchy_violations": 0,
+          "max_hierarchy_diff": 0.0
+        },
+        "R2_chain_fork": {
+          "n_reps": 30,
+          "exact_regime_recovery": {
+            "k": 25,
+            "n": 30,
+            "rate": 0.8333,
+            "ci95": [
+              0.6528,
+              0.9436
+            ]
+          },
+          "classified_distribution": {
+            "R0_additive": 0,
+            "R1_single_edge": 5,
+            "R2_chain_fork": 25,
+            "R3_pairwise_triangle": 0,
+            "R4_irreducible_3way": 0
+          },
+          "reject_add_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "reject_chain_ij_k_rate": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1157
+            ]
+          },
+          "reject_pair_rate": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1157
+            ]
+          },
+          "oracle_fail_fixed_link_anova_ij_k_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "hierarchy_violations": 0,
+          "max_hierarchy_diff": 0.0,
+          "oracle_fail_berkson_q75_layer0_cmi_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          }
+        },
+        "R3_pairwise_triangle": {
+          "n_reps": 30,
+          "exact_regime_recovery": {
+            "k": 11,
+            "n": 30,
+            "rate": 0.3667,
+            "ci95": [
+              0.1993,
+              0.5614
+            ]
+          },
+          "classified_distribution": {
+            "R0_additive": 1,
+            "R1_single_edge": 6,
+            "R2_chain_fork": 12,
+            "R3_pairwise_triangle": 11,
+            "R4_irreducible_3way": 0
+          },
+          "reject_add_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "reject_chain_ij_k_rate": {
+            "k": 23,
+            "n": 30,
+            "rate": 0.7667,
+            "ci95": [
+              0.5772,
+              0.9007
+            ]
+          },
+          "reject_pair_rate": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1157
+            ]
+          },
+          "oracle_fail_fixed_link_anova_ij_k_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "hierarchy_violations": 0,
+          "max_hierarchy_diff": 0.0
+        },
+        "R4_irreducible_3way": {
+          "n_reps": 30,
+          "exact_regime_recovery": {
+            "k": 22,
+            "n": 30,
+            "rate": 0.7333,
+            "ci95": [
+              0.5411,
+              0.8772
+            ]
+          },
+          "classified_distribution": {
+            "R0_additive": 0,
+            "R1_single_edge": 0,
+            "R2_chain_fork": 0,
+            "R3_pairwise_triangle": 8,
+            "R4_irreducible_3way": 22
+          },
+          "reject_add_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "reject_chain_ij_k_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "reject_pair_rate": {
+            "k": 22,
+            "n": 30,
+            "rate": 0.7333,
+            "ci95": [
+              0.5411,
+              0.8772
+            ]
+          },
+          "oracle_fail_fixed_link_anova_ij_k_rate": {
+            "k": 30,
+            "n": 30,
+            "rate": 1.0,
+            "ci95": [
+              0.8843,
+              1.0
+            ]
+          },
+          "hierarchy_violations": 0,
+          "max_hierarchy_diff": 0.0
+        }
+      }
+    }
+  },
+  "part2_harpe_unified_dev_steer31": {
+    "n_dev_full": 274482,
+    "n_used": 25000,
+    "n_rep1_vault_skipped": 191792,
+    "n_rep2_vault_skipped": 172911,
+    "all_rows_arm": {
+      "arm": "unified_dev_all",
+      "N": 25000,
+      "frac_score_zero_or_neg": 0.03536,
+      "order2_steer31_decomposition": {
+        "n_pairs_total": 171,
+        "n_pairs_junction": 35,
+        "n_pairs_strictly_interior": 136,
+        "WEFT_ANOVA_raw": {
+          "total": 37,
+          "junction_touching_17_or_35": 3,
+          "strictly_interior_18_to_34": 34,
+          "interior_pairs_dpr_pos": [
+            [
+              18,
+              19
+            ],
+            [
+              18,
+              20
+            ],
+            [
+              19,
+              20
+            ],
+            [
+              19,
+              21
+            ],
+            [
+              20,
+              21
+            ],
+            [
+              20,
+              22
+            ],
+            [
+              21,
+              22
+            ],
+            [
+              22,
+              23
+            ],
+            [
+              22,
+              24
+            ],
+            [
+              23,
+              24
+            ],
+            [
+              23,
+              25
+            ],
+            [
+              23,
+              32
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              24,
+              26
+            ],
+            [
+              24,
+              28
+            ],
+            [
+              24,
+              32
+            ],
+            [
+              25,
+              26
+            ],
+            [
+              25,
+              27
+            ],
+            [
+              26,
+              27
+            ],
+            [
+              26,
+              28
+            ],
+            [
+              27,
+              28
+            ],
+            [
+              27,
+              29
+            ],
+            [
+              27,
+              31
+            ],
+            [
+              28,
+              29
+            ],
+            [
+              28,
+              30
+            ],
+            [
+              29,
+              30
+            ],
+            [
+              29,
+              31
+            ],
+            [
+              30,
+              31
+            ],
+            [
+              30,
+              32
+            ],
+            [
+              31,
+              32
+            ],
+            [
+              31,
+              33
+            ],
+            [
+              32,
+              33
+            ],
+            [
+              32,
+              34
+            ],
+            [
+              33,
+              34
+            ]
+          ]
+        },
+        "GE_WEFT": {
+          "total": 34,
+          "junction_touching_17_or_35": 4,
+          "strictly_interior_18_to_34": 30,
+          "interior_pairs_dpr_pos": [
+            [
+              18,
+              19
+            ],
+            [
+              18,
+              20
+            ],
+            [
+              18,
+              22
+            ],
+            [
+              19,
+              20
+            ],
+            [
+              19,
+              21
+            ],
+            [
+              20,
+              21
+            ],
+            [
+              20,
+              22
+            ],
+            [
+              21,
+              22
+            ],
+            [
+              22,
+              23
+            ],
+            [
+              23,
+              24
+            ],
+            [
+              23,
+              25
+            ],
+            [
+              23,
+              32
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              24,
+              26
+            ],
+            [
+              25,
+              26
+            ],
+            [
+              25,
+              27
+            ],
+            [
+              26,
+              27
+            ],
+            [
+              26,
+              28
+            ],
+            [
+              27,
+              28
+            ],
+            [
+              27,
+              29
+            ],
+            [
+              28,
+              29
+            ],
+            [
+              28,
+              30
+            ],
+            [
+              29,
+              30
+            ],
+            [
+              29,
+              31
+            ],
+            [
+              30,
+              31
+            ],
+            [
+              30,
+              32
+            ],
+            [
+              31,
+              32
+            ],
+            [
+              31,
+              33
+            ],
+            [
+              32,
+              33
+            ],
+            [
+              33,
+              34
+            ]
+          ]
+        },
+        "ACM_L2_envelope": {
+          "total": 9,
+          "junction_touching_17_or_35": 2,
+          "strictly_interior_18_to_34": 7,
+          "interior_pairs_dpr_pos": [
+            [
+              18,
+              19
+            ],
+            [
+              26,
+              27
+            ],
+            [
+              27,
+              29
+            ],
+            [
+              28,
+              29
+            ],
+            [
+              30,
+              31
+            ],
+            [
+              31,
+              32
+            ],
+            [
+              32,
+              33
+            ]
+          ]
+        }
+      },
+      "order3_17_contig_scalefree_skeleton": {
+        "all_17_regimes": {
+          "R0_additive": 6,
+          "R1_single_edge": 2,
+          "R2_chain_fork": 6,
+          "R3_pairwise_triangle": 3,
+          "R4_irreducible_3way": 0
+        },
+        "junction_2_triads_regimes": {
+          "R0_additive": 0,
+          "R1_single_edge": 0,
+          "R2_chain_fork": 1,
+          "R3_pairwise_triangle": 1,
+          "R4_irreducible_3way": 0
+        },
+        "strictly_interior_15_triads_regimes": {
+          "R0_additive": 6,
+          "R1_single_edge": 2,
+          "R2_chain_fork": 5,
+          "R3_pairwise_triangle": 2,
+          "R4_irreducible_3way": 0
+        },
+        "interior_fixed_link_chain_ij_k_bonf_sig": 15,
+        "interior_scalefree_chain_ij_k_fwer_sig": 6,
+        "records": [
+          {
+            "dpr_pos": [
+              17,
+              18,
+              19
+            ],
+            "touches_junction_17_or_35": true,
+            "regime": "R3_pairwise_triangle",
+            "p_add": 0.005,
+            "p_ij_k": 0.005,
+            "p_ik_j": 0.005,
+            "p_jk_i": 0.005,
+            "p_pair": 0.398,
+            "fixed_link_p_ij_k_bonf": 3.52e-75
+          },
+          {
+            "dpr_pos": [
+              18,
+              19,
+              20
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R3_pairwise_triangle",
+            "p_add": 0.005,
+            "p_ij_k": 0.005,
+            "p_ik_j": 0.01,
+            "p_jk_i": 0.01,
+            "p_pair": 0.806,
+            "fixed_link_p_ij_k_bonf": 5.42e-36
+          },
+          {
+            "dpr_pos": [
+              19,
+              20,
+              21
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R3_pairwise_triangle",
+            "p_add": 0.005,
+            "p_ij_k": 0.005,
+            "p_ik_j": 0.01,
+            "p_jk_i": 0.0149,
+            "p_pair": 0.5423,
+            "fixed_link_p_ij_k_bonf": 2.24e-12
+          },
+          {
+            "dpr_pos": [
+              20,
+              21,
+              22
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R0_additive",
+            "p_add": 0.1393,
+            "p_ij_k": 0.9254,
+            "p_ik_j": 0.995,
+            "p_jk_i": 0.6866,
+            "p_pair": 1.0,
+            "fixed_link_p_ij_k_bonf": 3.37e-05
+          },
+          {
+            "dpr_pos": [
+              21,
+              22,
+              23
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R0_additive",
+            "p_add": 0.1642,
+            "p_ij_k": 0.2189,
+            "p_ik_j": 1.0,
+            "p_jk_i": 0.9403,
+            "p_pair": 0.9055,
+            "fixed_link_p_ij_k_bonf": 5.29e-06
+          },
+          {
+            "dpr_pos": [
+              22,
+              23,
+              24
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R0_additive",
+            "p_add": 0.2786,
+            "p_ij_k": 0.9254,
+            "p_ik_j": 1.0,
+            "p_jk_i": 0.2637,
+            "p_pair": 0.9801,
+            "fixed_link_p_ij_k_bonf": 3.36e-06
+          },
+          {
+            "dpr_pos": [
+              23,
+              24,
+              25
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R0_additive",
+            "p_add": 0.2438,
+            "p_ij_k": 0.3085,
+            "p_ik_j": 1.0,
+            "p_jk_i": 0.7463,
+            "p_pair": 1.0,
+            "fixed_link_p_ij_k_bonf": 8.17e-12
+          },
+          {
+            "dpr_pos": [
+              24,
+              25,
+              26
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R0_additive",
+            "p_add": 0.2587,
+            "p_ij_k": 0.6119,
+            "p_ik_j": 0.9403,
+            "p_jk_i": 0.5075,
+            "p_pair": 1.0,
+            "fixed_link_p_ij_k_bonf": 1.96e-06
+          },
+          {
+            "dpr_pos": [
+              25,
+              26,
+              27
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R1_single_edge",
+            "p_add": 0.005,
+            "p_ij_k": 0.3134,
+            "p_ik_j": 0.7313,
+            "p_jk_i": 0.005,
+            "p_pair": 0.8756,
+            "fixed_link_p_ij_k_bonf": 2.1e-07
+          },
+          {
+            "dpr_pos": [
+              26,
+              27,
+              28
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R1_single_edge",
+            "p_add": 0.005,
+            "p_ij_k": 0.005,
+            "p_ik_j": 1.0,
+            "p_jk_i": 0.2537,
+            "p_pair": 1.0,
+            "fixed_link_p_ij_k_bonf": 1.52e-21
+          },
+          {
+            "dpr_pos": [
+              27,
+              28,
+              29
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R2_chain_fork",
+            "p_add": 0.005,
+            "p_ij_k": 0.8955,
+            "p_ik_j": 0.005,
+            "p_jk_i": 0.01,
+            "p_pair": 0.4129,
+            "fixed_link_p_ij_k_bonf": 0.00101
+          },
+          {
+            "dpr_pos": [
+              28,
+              29,
+              30
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R0_additive",
+            "p_add": 0.01,
+            "p_ij_k": 0.0547,
+            "p_ik_j": 0.5572,
+            "p_jk_i": 0.6119,
+            "p_pair": 1.0,
+            "fixed_link_p_ij_k_bonf": 2.26e-12
+          },
+          {
+            "dpr_pos": [
+              29,
+              30,
+              31
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R2_chain_fork",
+            "p_add": 0.005,
+            "p_ij_k": 0.1642,
+            "p_ik_j": 0.005,
+            "p_jk_i": 0.01,
+            "p_pair": 1.0,
+            "fixed_link_p_ij_k_bonf": 9.04e-12
+          },
+          {
+            "dpr_pos": [
+              30,
+              31,
+              32
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R2_chain_fork",
+            "p_add": 0.005,
+            "p_ij_k": 0.0299,
+            "p_ik_j": 0.3035,
+            "p_jk_i": 0.01,
+            "p_pair": 0.9851,
+            "fixed_link_p_ij_k_bonf": 4.91e-16
+          },
+          {
+            "dpr_pos": [
+              31,
+              32,
+              33
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R2_chain_fork",
+            "p_add": 0.005,
+            "p_ij_k": 0.0199,
+            "p_ik_j": 0.5771,
+            "p_jk_i": 0.0149,
+            "p_pair": 1.0,
+            "fixed_link_p_ij_k_bonf": 1.05e-22
+          },
+          {
+            "dpr_pos": [
+              32,
+              33,
+              34
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R2_chain_fork",
+            "p_add": 0.005,
+            "p_ij_k": 0.0199,
+            "p_ik_j": 0.1592,
+            "p_jk_i": 0.0498,
+            "p_pair": 1.0,
+            "fixed_link_p_ij_k_bonf": 1.16e-15
+          },
+          {
+            "dpr_pos": [
+              33,
+              34,
+              35
+            ],
+            "touches_junction_17_or_35": true,
+            "regime": "R2_chain_fork",
+            "p_add": 0.005,
+            "p_ij_k": 0.005,
+            "p_ik_j": 0.1692,
+            "p_jk_i": 0.005,
+            "p_pair": 0.6667,
+            "fixed_link_p_ij_k_bonf": 7.01e-09
+          }
+        ]
+      },
+      "elapsed_sec": 66.71
+    },
+    "strict_score_gt_0_sensitivity_arm": {
+      "arm": "unified_dev_strict_score_gt_0",
+      "N": 24116,
+      "frac_score_zero_or_neg": 0.0,
+      "order2_steer31_decomposition": {
+        "n_pairs_total": 171,
+        "n_pairs_junction": 35,
+        "n_pairs_strictly_interior": 136,
+        "WEFT_ANOVA_raw": {
+          "total": 36,
+          "junction_touching_17_or_35": 3,
+          "strictly_interior_18_to_34": 33,
+          "interior_pairs_dpr_pos": [
+            [
+              18,
+              19
+            ],
+            [
+              18,
+              20
+            ],
+            [
+              19,
+              20
+            ],
+            [
+              19,
+              21
+            ],
+            [
+              20,
+              21
+            ],
+            [
+              20,
+              22
+            ],
+            [
+              21,
+              22
+            ],
+            [
+              22,
+              23
+            ],
+            [
+              22,
+              24
+            ],
+            [
+              23,
+              24
+            ],
+            [
+              23,
+              25
+            ],
+            [
+              23,
+              32
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              24,
+              26
+            ],
+            [
+              24,
+              28
+            ],
+            [
+              24,
+              32
+            ],
+            [
+              25,
+              26
+            ],
+            [
+              25,
+              27
+            ],
+            [
+              26,
+              27
+            ],
+            [
+              26,
+              28
+            ],
+            [
+              27,
+              28
+            ],
+            [
+              27,
+              29
+            ],
+            [
+              28,
+              29
+            ],
+            [
+              28,
+              30
+            ],
+            [
+              29,
+              30
+            ],
+            [
+              29,
+              31
+            ],
+            [
+              30,
+              31
+            ],
+            [
+              30,
+              32
+            ],
+            [
+              31,
+              32
+            ],
+            [
+              31,
+              33
+            ],
+            [
+              32,
+              33
+            ],
+            [
+              32,
+              34
+            ],
+            [
+              33,
+              34
+            ]
+          ]
+        },
+        "GE_WEFT": {
+          "total": 32,
+          "junction_touching_17_or_35": 3,
+          "strictly_interior_18_to_34": 29,
+          "interior_pairs_dpr_pos": [
+            [
+              18,
+              19
+            ],
+            [
+              18,
+              20
+            ],
+            [
+              18,
+              22
+            ],
+            [
+              19,
+              20
+            ],
+            [
+              19,
+              21
+            ],
+            [
+              20,
+              21
+            ],
+            [
+              20,
+              22
+            ],
+            [
+              21,
+              22
+            ],
+            [
+              22,
+              23
+            ],
+            [
+              23,
+              24
+            ],
+            [
+              24,
+              25
+            ],
+            [
+              24,
+              26
+            ],
+            [
+              25,
+              26
+            ],
+            [
+              25,
+              27
+            ],
+            [
+              26,
+              27
+            ],
+            [
+              26,
+              28
+            ],
+            [
+              27,
+              28
+            ],
+            [
+              27,
+              29
+            ],
+            [
+              28,
+              29
+            ],
+            [
+              28,
+              30
+            ],
+            [
+              29,
+              30
+            ],
+            [
+              29,
+              31
+            ],
+            [
+              30,
+              31
+            ],
+            [
+              30,
+              32
+            ],
+            [
+              31,
+              32
+            ],
+            [
+              31,
+              33
+            ],
+            [
+              32,
+              33
+            ],
+            [
+              32,
+              34
+            ],
+            [
+              33,
+              34
+            ]
+          ]
+        },
+        "ACM_L2_envelope": {
+          "total": 9,
+          "junction_touching_17_or_35": 2,
+          "strictly_interior_18_to_34": 7,
+          "interior_pairs_dpr_pos": [
+            [
+              18,
+              19
+            ],
+            [
+              26,
+              27
+            ],
+            [
+              27,
+              29
+            ],
+            [
+              28,
+              29
+            ],
+            [
+              30,
+              31
+            ],
+            [
+              31,
+              32
+            ],
+            [
+              32,
+              33
+            ]
+          ]
+        }
+      },
+      "order3_17_contig_scalefree_skeleton": {
+        "all_17_regimes": {
+          "R0_additive": 6,
+          "R1_single_edge": 3,
+          "R2_chain_fork": 8,
+          "R3_pairwise_triangle": 0,
+          "R4_irreducible_3way": 0
+        },
+        "junction_2_triads_regimes": {
+          "R0_additive": 0,
+          "R1_single_edge": 0,
+          "R2_chain_fork": 2,
+          "R3_pairwise_triangle": 0,
+          "R4_irreducible_3way": 0
+        },
+        "strictly_interior_15_triads_regimes": {
+          "R0_additive": 6,
+          "R1_single_edge": 3,
+          "R2_chain_fork": 6,
+          "R3_pairwise_triangle": 0,
+          "R4_irreducible_3way": 0
+        },
+        "interior_fixed_link_chain_ij_k_bonf_sig": 15,
+        "interior_scalefree_chain_ij_k_fwer_sig": 6,
+        "records": [
+          {
+            "dpr_pos": [
+              17,
+              18,
+              19
+            ],
+            "touches_junction_17_or_35": true,
+            "regime": "R2_chain_fork",
+            "p_add": 0.005,
+            "p_ij_k": 0.005,
+            "p_ik_j": 0.0597,
+            "p_jk_i": 0.005,
+            "p_pair": 0.209,
+            "fixed_link_p_ij_k_bonf": 1.47e-69
+          },
+          {
+            "dpr_pos": [
+              18,
+              19,
+              20
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R2_chain_fork",
+            "p_add": 0.005,
+            "p_ij_k": 0.005,
+            "p_ik_j": 0.199,
+            "p_jk_i": 0.005,
+            "p_pair": 0.6169,
+            "fixed_link_p_ij_k_bonf": 5.68e-35
+          },
+          {
+            "dpr_pos": [
+              19,
+              20,
+              21
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R2_chain_fork",
+            "p_add": 0.005,
+            "p_ij_k": 0.005,
+            "p_ik_j": 0.2189,
+            "p_jk_i": 0.0348,
+            "p_pair": 0.1592,
+            "fixed_link_p_ij_k_bonf": 1.04e-11
+          },
+          {
+            "dpr_pos": [
+              20,
+              21,
+              22
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R0_additive",
+            "p_add": 0.1841,
+            "p_ij_k": 0.9403,
+            "p_ik_j": 0.99,
+            "p_jk_i": 0.4279,
+            "p_pair": 0.995,
+            "fixed_link_p_ij_k_bonf": 0.000674
+          },
+          {
+            "dpr_pos": [
+              21,
+              22,
+              23
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R0_additive",
+            "p_add": 0.3632,
+            "p_ij_k": 0.3582,
+            "p_ik_j": 1.0,
+            "p_jk_i": 0.8657,
+            "p_pair": 0.9701,
+            "fixed_link_p_ij_k_bonf": 1.35e-05
+          },
+          {
+            "dpr_pos": [
+              22,
+              23,
+              24
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R0_additive",
+            "p_add": 0.3333,
+            "p_ij_k": 0.4627,
+            "p_ik_j": 1.0,
+            "p_jk_i": 0.3532,
+            "p_pair": 1.0,
+            "fixed_link_p_ij_k_bonf": 4.81e-06
+          },
+          {
+            "dpr_pos": [
+              23,
+              24,
+              25
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R0_additive",
+            "p_add": 0.2637,
+            "p_ij_k": 0.2139,
+            "p_ik_j": 1.0,
+            "p_jk_i": 1.0,
+            "p_pair": 1.0,
+            "fixed_link_p_ij_k_bonf": 1.9e-12
+          },
+          {
+            "dpr_pos": [
+              24,
+              25,
+              26
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R0_additive",
+            "p_add": 0.3532,
+            "p_ij_k": 0.5622,
+            "p_ik_j": 0.5672,
+            "p_jk_i": 0.9055,
+            "p_pair": 1.0,
+            "fixed_link_p_ij_k_bonf": 2.89e-05
+          },
+          {
+            "dpr_pos": [
+              25,
+              26,
+              27
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R1_single_edge",
+            "p_add": 0.005,
+            "p_ij_k": 0.4279,
+            "p_ik_j": 1.0,
+            "p_jk_i": 0.005,
+            "p_pair": 0.995,
+            "fixed_link_p_ij_k_bonf": 9.07e-07
+          },
+          {
+            "dpr_pos": [
+              26,
+              27,
+              28
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R1_single_edge",
+            "p_add": 0.005,
+            "p_ij_k": 0.005,
+            "p_ik_j": 1.0,
+            "p_jk_i": 0.4627,
+            "p_pair": 0.9801,
+            "fixed_link_p_ij_k_bonf": 6.24e-21
+          },
+          {
+            "dpr_pos": [
+              27,
+              28,
+              29
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R2_chain_fork",
+            "p_add": 0.005,
+            "p_ij_k": 0.3085,
+            "p_ik_j": 0.01,
+            "p_jk_i": 0.005,
+            "p_pair": 0.0597,
+            "fixed_link_p_ij_k_bonf": 0.000774
+          },
+          {
+            "dpr_pos": [
+              28,
+              29,
+              30
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R0_additive",
+            "p_add": 0.0199,
+            "p_ij_k": 0.0547,
+            "p_ik_j": 0.8856,
+            "p_jk_i": 0.9055,
+            "p_pair": 1.0,
+            "fixed_link_p_ij_k_bonf": 5.41e-11
+          },
+          {
+            "dpr_pos": [
+              29,
+              30,
+              31
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R1_single_edge",
+            "p_add": 0.005,
+            "p_ij_k": 0.3085,
+            "p_ik_j": 0.1841,
+            "p_jk_i": 0.005,
+            "p_pair": 1.0,
+            "fixed_link_p_ij_k_bonf": 5.6e-10
+          },
+          {
+            "dpr_pos": [
+              30,
+              31,
+              32
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R2_chain_fork",
+            "p_add": 0.005,
+            "p_ij_k": 0.0398,
+            "p_ik_j": 0.5672,
+            "p_jk_i": 0.005,
+            "p_pair": 0.995,
+            "fixed_link_p_ij_k_bonf": 6.86e-15
+          },
+          {
+            "dpr_pos": [
+              31,
+              32,
+              33
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R2_chain_fork",
+            "p_add": 0.005,
+            "p_ij_k": 0.0199,
+            "p_ik_j": 0.7164,
+            "p_jk_i": 0.01,
+            "p_pair": 1.0,
+            "fixed_link_p_ij_k_bonf": 2.49e-22
+          },
+          {
+            "dpr_pos": [
+              32,
+              33,
+              34
+            ],
+            "touches_junction_17_or_35": false,
+            "regime": "R2_chain_fork",
+            "p_add": 0.005,
+            "p_ij_k": 0.0199,
+            "p_ik_j": 0.4925,
+            "p_jk_i": 0.0498,
+            "p_pair": 0.995,
+            "fixed_link_p_ij_k_bonf": 2.16e-14
+          },
+          {
+            "dpr_pos": [
+              33,
+              34,
+              35
+            ],
+            "touches_junction_17_or_35": true,
+            "regime": "R2_chain_fork",
+            "p_add": 0.005,
+            "p_ij_k": 0.0199,
+            "p_ik_j": 0.2488,
+            "p_jk_i": 0.005,
+            "p_pair": 0.99,
+            "fixed_link_p_ij_k_bonf": 8.33e-08
+          }
+        ]
+      },
+      "elapsed_sec": 68.87
+    }
+  },
+  "part3_wong_unified_dev": {
+    "brca2_9nt": {
+      "n_dev": 12196,
+      "n_vault_skipped": 8141,
+      "n_triads": 35,
+      "regime_counts": {
+        "R0_additive": 35,
+        "R1_single_edge": 0,
+        "R2_chain_fork": 0,
+        "R3_pairwise_triangle": 0,
+        "R4_irreducible_3way": 0
+      },
+      "fixed_link_anova_ij_k_bonf_sig": 31,
+      "scalefree_chain_ij_k_fwer_sig": 0,
+      "r4_irreducible_3way_bio_pos": [],
+      "r2_chain_fork_examples": [],
+      "elapsed_sec": 45.42
+    },
+    "smn1_9nt": {
+      "n_dev": 11805,
+      "n_vault_skipped": 8141,
+      "n_triads": 35,
+      "regime_counts": {
+        "R0_additive": 35,
+        "R1_single_edge": 0,
+        "R2_chain_fork": 0,
+        "R3_pairwise_triangle": 0,
+        "R4_irreducible_3way": 0
+      },
+      "fixed_link_anova_ij_k_bonf_sig": 33,
+      "scalefree_chain_ij_k_fwer_sig": 0,
+      "r4_irreducible_3way_bio_pos": [],
+      "r2_chain_fork_examples": [],
+      "elapsed_sec": 47.27
+    },
+    "ikbkap_9nt": {
+      "n_dev": 12144,
+      "n_vault_skipped": 8141,
+      "n_triads": 35,
+      "regime_counts": {
+        "R0_additive": 35,
+        "R1_single_edge": 0,
+        "R2_chain_fork": 0,
+        "R3_pairwise_triangle": 0,
+        "R4_irreducible_3way": 0
+      },
+      "fixed_link_anova_ij_k_bonf_sig": 30,
+      "scalefree_chain_ij_k_fwer_sig": 0,
+      "r4_irreducible_3way_bio_pos": [],
+      "r2_chain_fork_examples": [],
+      "elapsed_sec": 40.31
+    }
+  }
+}

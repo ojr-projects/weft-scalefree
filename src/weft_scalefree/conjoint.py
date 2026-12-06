@@ -24,7 +24,7 @@ import numpy as np
 from scipy.optimize import linprog
 from scipy.stats import norm
 
-from weft_scalefree.sim_ho import eval_ispline_basis, fit_oof_sim
+from weft_scalefree.sim_ho import eval_ispline_basis, fit_oof_generic_sim, fit_oof_sim
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CACHE_DIR = REPO_ROOT / "scratch" / "weft_scalefree_cache"
@@ -867,7 +867,8 @@ def _gms_snap_projection(
 
     Mp = proj_4x4[np.ix_(rperm, cperm)].ravel()[ord_k]
     Wp = W_4x4[np.ix_(rperm, cperm)].ravel()[ord_k]
-    w_thresh = 1e-9 * max(float(np.max(Wp)), 1.0)
+    wp_max = float(np.max(Wp))
+    w_thresh = (1e-9 * wp_max) if wp_max > 0.0 else 0.0
 
     blocks = []
     inactive_pos = []
@@ -1242,6 +1243,10 @@ def _build_2way_basis() -> np.ndarray:
 
 
 BASIS_ADD_3WAY, BASIS_PAIR_3WAY = _build_3way_bases()
+BASIS_CHAIN_3WAY = np.ascontiguousarray(
+    np.column_stack([BASIS_PAIR_3WAY[:, :9], BASIS_PAIR_3WAY[:, 18:36]]),
+    dtype=np.float64,
+)
 BASIS_ADD_2WAY = _build_2way_basis()
 
 
@@ -1335,6 +1340,13 @@ def scott_lp_3way_additive(
     return False, (float(res.x[12]) if res.success else 0.0), None
 
 
+def scott_lp_3way_chain(
+    M: np.ndarray, active_mask: Optional[np.ndarray] = None, tol: Optional[float] = None
+) -> Tuple[bool, float, Optional[np.ndarray]]:
+    """Exact 28-variable Scott LP zero-distance shortcut for M_chain(4^3): M_{abc} = g(alpha_{ac} + beta_{bc})."""
+    return _scott_lp_subspace(M, BASIS_CHAIN_3WAY, active_mask=active_mask, tol=tol, margin_cutoff=1e-6)
+
+
 def scott_lp_3way_pairwise(
     M: np.ndarray, active_mask: Optional[np.ndarray] = None, tol: Optional[float] = None
 ) -> Tuple[bool, float, Optional[np.ndarray]]:
@@ -1342,48 +1354,102 @@ def scott_lp_3way_pairwise(
     return _scott_lp_subspace(M, BASIS_PAIR_3WAY, active_mask=active_mask, tol=tol, margin_cutoff=1e-6)
 
 
-def scott_lp_3way_warmstart(Y: np.ndarray, W: np.ndarray, mode: str = "additive") -> Optional[np.ndarray]:
-    """Relaxed weighted minimum-violation Scott LP returning global witness beta in R^d."""
-    y = np.asarray(Y, dtype=np.float64).ravel()
-    w = np.asarray(W, dtype=np.float64).ravel()
-    B = BASIS_ADD_3WAY if mode == "additive" else BASIS_PAIR_3WAY
-    d = B.shape[1]
+def _solve_3way_basis_from_mode(mode: str) -> np.ndarray:
+    if mode == "additive":
+        return BASIS_ADD_3WAY
+    if mode == "chain":
+        return BASIS_CHAIN_3WAY
+    if mode == "pairwise":
+        return BASIS_PAIR_3WAY
+    raise ValueError(f"Unknown mode for scott_lp_3way_warmstart: {mode!r}")
 
-    active = np.flatnonzero(w > 1e-10 * max(float(np.max(w)), 1.0))
-    if len(active) < 4:
-        return None
-    ord_a = active[np.argsort(y[active])]
-    na = len(ord_a)
 
-    pair_u, pair_v, pair_wt = [], [], []
-    for stride in (1, 2, 4, 8):
-        for p in range(0, na - stride):
-            u, v = int(ord_a[p]), int(ord_a[p + stride])
-            if float(y[v] - y[u]) > 1e-10:
-                pair_u.append(u)
-                pair_v.append(v)
-                pair_wt.append(float(np.sqrt((w[u] * w[v]) / (w[u] + w[v]))))
-
-    M_c = len(pair_u)
-    if M_c == 0:
-        return None
-    pair_wt_arr = np.asarray(pair_wt, dtype=np.float64)
-    pair_wt_arr /= max(float(np.mean(pair_wt_arr)), 1e-12)
-
+def scott_lp_3way_warmstart_multi(Y: np.ndarray, W: np.ndarray, mode: str = "additive") -> List[np.ndarray]:
+    """Multi-scale unweighted + statistical-gap Scott LP warm-starts in R^d for floor-censored/warped 4^3 tables."""
     from scipy.sparse import csc_matrix, eye as speye, hstack
 
-    diff_B = B[pair_u] - B[pair_v]
-    A_ub = hstack([csc_matrix(diff_B), -speye(M_c, format="csc")], format="csc")
-    b_ub = np.full(M_c, -1.0, dtype=np.float64)
-    c_obj = np.concatenate([np.zeros(d, dtype=np.float64), pair_wt_arr])
-    bounds = [(-10.0, 10.0)] * d + [(0.0, None)] * M_c
-    res = linprog(c_obj, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
-    if res.success:
-        beta = res.x[:d]
-        nrm = float(np.linalg.norm(beta))
-        if nrm > 1e-10:
-            return beta / nrm
-    return None
+    y = np.asarray(Y, dtype=np.float64).ravel()
+    w = np.asarray(W, dtype=np.float64).ravel()
+    B = _solve_3way_basis_from_mode(mode)
+    d = B.shape[1]
+
+    w_max = float(np.max(w))
+    if w_max <= 0.0:
+        return []
+    active = np.flatnonzero(w > 1e-10 * w_max)
+    if len(active) < 4:
+        return []
+
+    starts: List[np.ndarray] = []
+    # Unweighted active-cell & floor-clipped LS projections prevent extreme W_floor/exp weights from drowning active slopes.
+    Ba = B[active]
+    G0 = Ba.T @ Ba + 1e-8 * np.eye(d, dtype=np.float64)
+    G_pinv = np.linalg.solve(G0, Ba.T)
+    y_act = y[active]
+    for tgt in (y_act, np.maximum(y_act - float(np.quantile(y_act, 0.35)), 0.0)):
+        b_ls = G_pinv @ (tgt - float(np.mean(tgt)))
+        nrm_ls = float(np.linalg.norm(b_ls))
+        if nrm_ls > 1e-12:
+            starts.append(b_ls / nrm_ls)
+
+    def _solve_slack_lp(pu: np.ndarray, pv: np.ndarray, pw: np.ndarray) -> Optional[np.ndarray]:
+        Mc = len(pu)
+        if Mc == 0:
+            return None
+        pw_norm = pw / max(float(np.mean(pw)), 1e-12)
+        A_ub = hstack([csc_matrix(B[pu] - B[pv]), -speye(Mc, format="csc")], format="csc")
+        b_ub = np.full(Mc, -1.0, dtype=np.float64)
+        c_obj = np.concatenate([np.zeros(d, dtype=np.float64), pw_norm])
+        bounds = [(-10.0, 10.0)] * d + [(0.0, None)] * Mc
+        res = linprog(c_obj, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
+        if res.success:
+            beta = res.x[:d]
+            nrm = float(np.linalg.norm(beta))
+            if nrm > 1e-10:
+                return beta / nrm
+        return None
+
+    # All-pairs statistical-gap Scott LPs (ignores flat noise-floor ties within z_gap * se_uv)
+    wi = w[active]
+    dy = y_act[None, :] - y_act[:, None]
+    se = np.sqrt(1.0 / wi[:, None] + 1.0 / wi[None, :])
+    w_pair = np.sqrt((wi[:, None] * wi[None, :]) / (wi[:, None] + wi[None, :]))
+    span_act = max(float(np.max(y_act) - np.min(y_act)), 1e-300)
+    added_gap_lp = False
+    for z_gap in (2.0, 3.5):
+        ui, vi = np.where(dy > np.maximum(1e-10 * span_act, z_gap * se))
+        if len(ui) == 0:
+            continue
+        pu, pv = active[ui], active[vi]
+        pw = w_pair[ui, vi] * dy[ui, vi]
+        bg = _solve_slack_lp(pu, pv, pw)
+        if bg is not None:
+            starts.append(bg)
+            added_gap_lp = True
+
+    # Fallback stride (1,2,4,8) IVW warm-start when no pairs clear z_gap * se
+    if not added_gap_lp:
+        ord_a = active[np.argsort(y_act)]
+        na = len(ord_a)
+        pu0, pv0, pw0 = [], [], []
+        for stride in (1, 2, 4, 8):
+            for p in range(0, na - stride):
+                u, v = int(ord_a[p]), int(ord_a[p + stride])
+                if float(y[v] - y[u]) > 1e-10 * span_act:
+                    pu0.append(u)
+                    pv0.append(v)
+                    pw0.append(float(np.sqrt((w[u] * w[v]) / (w[u] + w[v]))))
+        b0 = _solve_slack_lp(np.asarray(pu0, dtype=np.int32), np.asarray(pv0, dtype=np.int32), np.asarray(pw0, dtype=np.float64))
+        if b0 is not None:
+            starts.append(b0)
+
+    return starts
+
+
+def scott_lp_3way_warmstart(Y: np.ndarray, W: np.ndarray, mode: str = "additive") -> Optional[np.ndarray]:
+    """Relaxed weighted minimum-violation Scott LP returning primary global witness beta in R^d."""
+    starts = scott_lp_3way_warmstart_multi(Y, W, mode=mode)
+    return starts[-1] if starts else None
 
 
 _C_3WAY_SOURCE = r"""
@@ -1768,6 +1834,8 @@ class ACM3WayProjector:
     def __init__(self, mode: str = "pairwise"):
         if mode == "additive":
             self.B, self.n = BASIS_ADD_3WAY, 64
+        elif mode == "chain":
+            self.B, self.n = BASIS_CHAIN_3WAY, 64
         elif mode == "pairwise":
             self.B, self.n = BASIS_PAIR_3WAY, 64
         elif mode == "2way_test":
@@ -1834,9 +1902,19 @@ class ACM3WayProjector:
 
         extra = list(extra_starts) if extra_starts is not None else []
         if use_scott_lp and self.n == 64:
-            active = w_arr > 1e-10 * max(float(np.max(w_arr)), 1.0)
+            w_max = float(np.max(w_arr))
+            if w_max <= 0.0:
+                return (
+                    0.0,
+                    y_arr.copy(),
+                    np.zeros(self.d, dtype=np.float64),
+                    np.arange(self.n, dtype=np.int32),
+                )
+            active = w_arr > 1e-10 * w_max
             if self.mode == "additive":
                 ok, _, th = scott_lp_3way_additive(y_arr, active_mask=active)
+            elif self.mode == "chain":
+                ok, _, th = scott_lp_3way_chain(y_arr, active_mask=active)
             else:
                 ok, _, th = scott_lp_3way_pairwise(y_arr, active_mask=active)
             if ok and th is not None:
@@ -1846,9 +1924,7 @@ class ACM3WayProjector:
                 if nrm > 1e-12:
                     beta_exact /= nrm
                 return 0.0, y_arr.copy(), beta_exact, ord_exact
-            lp_ws = scott_lp_3way_warmstart(y_arr, w_arr, mode=self.mode)
-            if lp_ws is not None:
-                extra.append(lp_ws)
+            extra.extend(scott_lp_3way_warmstart_multi(y_arr, w_arr, mode=self.mode))
 
         starts = _build_monotone_invariant_starts(
             y_arr, w_arr, self.B, n_random=n_random_starts, extra_starts=extra, seed=seed
@@ -2148,6 +2224,7 @@ def run_acm_3way(
     target_triad_idx: Optional[int] = None,
     precomputed_stats: Optional[List[Dict]] = None,
     warm_extra_starts: Optional[List[Optional[List[np.ndarray]]]] = None,
+    parent_fallbacks: Optional[List[Optional[Tuple[float, np.ndarray, np.ndarray, np.ndarray]]]] = None,
     n_obs_random_starts: int = 24,
     obs_polish_rounds: int = 3,
     n_boot_random_starts: int = 2,
@@ -2188,6 +2265,13 @@ def run_acm_3way(
             n_random_starts=n_obs_random_starts, als_iters=15, polish_rounds=obs_polish_rounds,
             seed=seed + 17 * idx, extra_starts=es,
         )
+        if parent_fallbacks is not None and idx < len(parent_fallbacks) and parent_fallbacks[idx] is not None:
+            p_sse, p_proj, p_beta, p_ord = parent_fallbacks[idx]
+            if sse > float(p_sse):
+                sse = float(p_sse)
+                proj = p_proj.copy()
+                beta_k = p_beta.copy()
+                ord_k = p_ord.copy()
         t_obs[idx] = sse
         scott_feasible[idx] = sse <= 1e-12
         n_active_arr[idx] = st["n_active_cells"]
@@ -2305,6 +2389,8 @@ def run_acm_3way(
         "min_interior_active_64": int(np.min(n_int_active_arr)) if M > 0 else 0,
         "median_interior_active_64": float(np.median(n_int_active_arr)) if M > 0 else 0.0,
         "betas": betas,
+        "projs": projs,
+        "ords": ords,
         "stats_all": stats_all,
         "p_fwer_plugin": p_plug,
         "p_fwer_envelope": p_env,
@@ -2573,20 +2659,57 @@ def compute_binary_triad_cell_stats(
     k: int,
     oof: Optional[Dict] = None,
     use_ld_balancing: bool = False,
+    pair_list_in_oof: Optional[List[Tuple[int, int]]] = None,
 ) -> Dict:
-    """Compute 8-cell means, heteroscedastic variances, and residuals for binary triad (i, j, k)."""
-    N = len(y)
+    """Compute Doubly-Robust WEFT-balanced 8-cell means, heteroscedastic variances, and residuals for 2^3 triad (i, j, k)."""
+    N, L = X.shape
     cell_code = (X[:, i].astype(np.int32) << 2) | (X[:, j].astype(np.int32) << 1) | X[:, k].astype(np.int32)
 
     if use_ld_balancing and oof is not None:
+        if "models" not in oof or "g_bar" not in oof:
+            raise ValueError(
+                "compute_binary_triad_cell_stats(use_ld_balancing=True) requires oof with 'models' and 'g_bar' (e.g. from fit_oof_generic_sim)."
+            )
+        fold_id = oof["fold_id"]
         Z_oof = oof["Z"] if "Z" in oof else oof["Zc"]
-        # Expect Z_oof first L columns to be Xs or centered binary indicators, or use residual y - yhat_oof directly
-        y_res = y - oof["yhat_oof"]
-        psi_all = _make_s_basis(oof["phi_oof"])
+        models = oof["models"]
+        n_folds = oof["n_folds"]
+
+        in_cols = [int(i), int(j), int(k)]
+        if pair_list_in_oof is not None:
+            n_pair_cols = len(pair_list_in_oof)
+            pair_base = Z_oof.shape[1] - n_pair_cols
+            assert pair_base >= L
+            triad_pairs = {(min(a, b), max(a, b)) for a, b in ((i, j), (i, k), (j, k))}
+            for p_idx, p_tup in enumerate(pair_list_in_oof):
+                p_norm = (min(int(p_tup[0]), int(p_tup[1])), max(int(p_tup[0]), int(p_tup[1])))
+                if p_norm in triad_pairs:
+                    in_cols.append(pair_base + p_idx)
+
+        in_cols_arr = np.array(in_cols, dtype=np.int32)
+        phi_in_obs = np.empty(N, dtype=np.float64)
+        for fk in range(n_folds):
+            va = fold_id == fk
+            phi_in_obs[va] = Z_oof[va][:, in_cols_arr] @ models[fk]["beta"][in_cols_arr]
+
+        s_rest = oof["phi_oof"] - phi_in_obs
+        psi_all = _make_s_basis(s_rest)
         target_mean = np.zeros(psi_all.shape[1], dtype=np.float64)
-        # Use overall mean offset on OOF residuals so g_base stays constant (0 shift preserves 2^3 order)
-        g_base = np.full(8, float(np.mean(oof["yhat_oof"])), dtype=np.float64)
-        _ = Z_oof
+
+        mean_beta_in = np.mean([m["beta"][in_cols_arr] for m in models], axis=0)
+        phi_in_8 = np.zeros(8, dtype=np.float64)
+        for c in range(8):
+            idx_c = np.flatnonzero(cell_code == c)
+            if len(idx_c) > 0:
+                phi_in_8[c] = float(Z_oof[idx_c[0], in_cols_arr] @ mean_beta_in)
+
+        s_grid = np.quantile(s_rest, (np.arange(64) + 0.5) / 64.0)
+        gb = oof["g_bar"]
+        g_base = np.zeros(8, dtype=np.float64)
+        for c in range(8):
+            I_c, _ = eval_ispline_basis(phi_in_8[c] + s_grid, gb["knots"])
+            g_base[c] = float(np.mean(gb["c0"] + I_c @ gb["coef"]))
+        y_res = y - oof["yhat_oof"]
     else:
         psi_all = None
         target_mean = None
@@ -2648,6 +2771,7 @@ def run_acm_binary_3way(
     candidate_triads: Optional[Sequence[Tuple[int, int, int]]] = None,
     oof: Optional[Dict] = None,
     use_ld_balancing: bool = False,
+    pair_list_in_oof: Optional[List[Tuple[int, int]]] = None,
     n_boot: int = 300,
     seed: int = 0,
     xi: Optional[np.ndarray] = None,
@@ -2656,7 +2780,7 @@ def run_acm_binary_3way(
     N, L = X.shape
     proj_engine = Binary3WayConjointProjector() if projector is None else projector
     if use_ld_balancing and oof is None:
-        oof = fit_oof_generic_sim(2.0 * X.astype(np.float64) - 1.0, y, n_folds=5, seed=seed)
+        oof = fit_oof_generic_sim(2.0 * X.astype(np.float64) - 1.0, y, n_folds=5, seed=seed, use_irls=False)
     triads = list(candidate_triads) if candidate_triads is not None else list(combinations(range(L), 3))
     M = len(triads)
     if xi is None:
@@ -2670,7 +2794,9 @@ def run_acm_binary_3way(
     stats_all, projs, ords = [], [], []
 
     for idx, (i, j, k) in enumerate(triads):
-        st = compute_binary_triad_cell_stats(X, y, i, j, k, oof=oof, use_ld_balancing=use_ld_balancing)
+        st = compute_binary_triad_cell_stats(
+            X, y, i, j, k, oof=oof, use_ld_balancing=use_ld_balancing, pair_list_in_oof=pair_list_in_oof
+        )
         sse, proj, ord_k = proj_engine.project(st["mu"], st["W"])
         t_obs[idx] = sse
         scott_feasible[idx] = sse <= 1e-12
@@ -2722,6 +2848,7 @@ __all__ = [
     "ACM4x4Projector",
     "BASIS_ADD_2CUBE",
     "BASIS_ADD_3WAY",
+    "BASIS_CHAIN_3WAY",
     "BASIS_PAIR_2CUBE",
     "BASIS_PAIR_3WAY",
     "BINARY_3WAY_EVEN_IDX",
@@ -2739,6 +2866,7 @@ __all__ = [
     "run_acm_binary_3way",
     "run_acm_l2",
     "scott_lp_3way_additive",
+    "scott_lp_3way_chain",
     "scott_lp_3way_pairwise",
     "scott_lp_3way_warmstart",
     "scott_lp_binary_3way_additive",

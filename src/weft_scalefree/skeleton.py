@@ -13,11 +13,27 @@ Consolidates:
 
 from __future__ import annotations
 
-from typing import Optional, Tuple
+from itertools import combinations
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
+from scipy.stats import f as scipy_f_dist
 
-from weft_scalefree.conjoint import BASIS_PAIR_3WAY, _scott_lp_subspace
+from weft_scalefree.conjoint import (
+    ACM3WayProjector,
+    BASIS_ADD_3WAY,
+    BASIS_CHAIN_3WAY,
+    BASIS_PAIR_3WAY,
+    compute_triad_cell_stats,
+    run_acm_3way,
+    scott_lp_3way_chain,
+)
+from weft_scalefree.sim_ho import (
+    _pair_interaction_cols,
+    encode_additive_design,
+    fast_qr_orth,
+    fit_oof_sim,
+)
 from weft_scalefree.layer0_ipf import (
     count_triplet_table,
     fit_q0_twosample,
@@ -30,25 +46,7 @@ from weft_scalefree.layer0_ipf import (
     xlogy_safe,
 )
 
-# 27-dimensional orthonormal basis for L_chain^0(4^3) = {alpha_{ik} + beta_{jk}}:
-# cols 0..8 (order-1) + cols 18..26 (i,k) + cols 27..35 (j,k) from BASIS_PAIR_3WAY.
-BASIS_CHAIN_3WAY = np.ascontiguousarray(
-    np.column_stack([BASIS_PAIR_3WAY[:, :9], BASIS_PAIR_3WAY[:, 18:36]]),
-    dtype=np.float64,
-)
-
-
-def scott_lp_3way_chain(
-    M: np.ndarray,
-    active_mask: Optional[np.ndarray] = None,
-    tol: Optional[float] = None,
-) -> Tuple[bool, float, Optional[np.ndarray]]:
-    """Exact 28-variable Scott LP check for M_chain(4^3): M_{abc} = g(alpha_{ac} + beta_{bc}).
-
-    Strictly nested between M_add(4^3) (d=9) and M_pair(4^3) (d=36):
-      M_add(4^3) subset M_chain(4^3) subset M_pair(4^3).
-    """
-    return _scott_lp_subspace(M, BASIS_CHAIN_3WAY, active_mask=active_mask, tol=tol, margin_cutoff=1e-6)
+# Re-exported directly from weft_scalefree.conjoint (BASIS_CHAIN_3WAY, scott_lp_3way_chain).
 
 
 # =============================================================================
@@ -490,6 +488,278 @@ def calibrate_weft_secant_excess(
     }
 
 
+# =============================================================================
+# 4. ScaleFree-Skeleton: M_chain(4^3) subset M_pair(4^3) Conditional Independence
+# =============================================================================
+
+_PERM_IDX_CACHE: Dict[Tuple[int, int, int], np.ndarray] = {}
+
+
+def _triad_perm_index(perm: Tuple[int, int, int]) -> np.ndarray:
+    """Return length-64 gather index `p_idx` mapping permuted (4,4,4) cell -> original cell."""
+    if perm not in _PERM_IDX_CACHE:
+        _PERM_IDX_CACHE[perm] = np.ascontiguousarray(
+            np.arange(64, dtype=np.int32).reshape(4, 4, 4).transpose(perm).ravel(),
+            dtype=np.int32,
+        )
+    return _PERM_IDX_CACHE[perm]
+
+
+def permute_triad_cell_stats(st: Dict, perm: Tuple[int, int, int]) -> Dict:
+    """Permute (4,4,4) axes of DR-AIPW cell stats so chain orientations share identical statistics."""
+    if perm == (0, 1, 2):
+        return st
+    p_idx = _triad_perm_index(perm)
+    return {
+        "mu": st["mu"][p_idx].copy(),
+        "var": st["var"][p_idx].copy(),
+        "W": st["W"][p_idx].copy(),
+        "counts": st["counts"][p_idx].copy(),
+        "n_active_cells": st["n_active_cells"],
+        "n_interior_active_64": st["n_interior_active_64"],
+        "cell_idx_list": [st["cell_idx_list"][int(u)] for u in p_idx],
+        "cell_w_list": [st["cell_w_list"][int(u)] for u in p_idx],
+        "res_centered": st["res_centered"],
+    }
+
+
+def fixed_link_chain_anova_test(
+    X: np.ndarray,
+    y: np.ndarray,
+    i: int,
+    j: int,
+    k: int,
+) -> Dict[str, float]:
+    """Fixed-link OLS partial F-test for edge (i,j) | k (adjusting for additive + (i,k) + (j,k))."""
+    N = len(y)
+    y_arr = np.asarray(y, dtype=np.float64)
+    yc = y_arr - float(np.mean(y_arr))
+
+    Z_add = encode_additive_design(X)
+    W_ik = _pair_interaction_cols(X, i, k)
+    W_jk = _pair_interaction_cols(X, j, k)
+    W_ij = _pair_interaction_cols(X, i, j)
+
+    H_red = np.column_stack([np.ones((N, 1), dtype=np.float64), Z_add, W_ik, W_jk])
+    Q_red = fast_qr_orth(H_red, rcond=1e-9)
+    rk_red = int(Q_red.shape[1])
+
+    W_ij_perp = W_ij - Q_red @ (Q_red.T @ W_ij)
+    Q_ij = fast_qr_orth(W_ij_perp, rcond=1e-9)
+    df1 = int(Q_ij.shape[1])
+    df2 = max(N - rk_red - df1, 1)
+
+    r_red = yc - Q_red @ (Q_red.T @ yc)
+    proj_ij = Q_ij.T @ r_red
+    ss_num = float(np.sum(proj_ij * proj_ij))
+    ss_den = max(float(np.sum(r_red * r_red)) - ss_num, 1e-15)
+    if df1 <= 0:
+        return {"f_stat": 0.0, "p_value": 1.0, "df1": 0, "df2": df2}
+    f_stat = (ss_num / float(df1)) / (ss_den / float(df2))
+    p_val = float(scipy_f_dist.sf(max(f_stat, 0.0), df1, df2))
+    return {"f_stat": float(f_stat), "p_value": p_val, "df1": df1, "df2": df2}
+
+
+def classify_scalefree_regime(
+    p_add: float,
+    p_ij_k: float,
+    p_ik_j: float,
+    p_jk_i: float,
+    p_pair: float,
+    alpha: float = 0.05,
+) -> str:
+    """Classify a 4^3 triad into 5 link-invariant causal regimes (`M_add subset M_chain subset M_pair`)."""
+    if p_pair <= alpha:
+        return "R4_irreducible_3way"
+    if p_add > alpha:
+        return "R0_additive"
+    n_sig_edges = int(p_ij_k <= alpha) + int(p_ik_j <= alpha) + int(p_jk_i <= alpha)
+    if n_sig_edges == 0:
+        return "R0_additive"
+    if n_sig_edges == 1:
+        return "R1_single_edge"
+    if n_sig_edges == 2:
+        return "R2_chain_fork"
+    return "R3_pairwise_triangle"
+
+
+def run_scalefree_skeleton_triads(
+    X: np.ndarray,
+    y: np.ndarray,
+    candidate_triads: Optional[Sequence[Tuple[int, int, int]]] = None,
+    oof: Optional[Dict] = None,
+    pair_list_in_oof: Optional[List[Tuple[int, int]]] = None,
+    use_ld_balancing: bool = True,
+    n_boot: int = 200,
+    seed: int = 0,
+    alpha: float = 0.05,
+    fast_max_only: bool = False,
+    n_obs_random_starts: int = 16,
+    obs_polish_rounds: int = 2,
+    n_boot_random_starts: int = 2,
+    include_fixed_link_anova: bool = True,
+) -> Dict:
+    """Run nested ScaleFree-Skeleton across candidate 4^3 triads with shared-xi GMS/envelope FWER."""
+    N, L = X.shape
+    triads = list(candidate_triads) if candidate_triads is not None else list(combinations(range(L), 3))
+    M = len(triads)
+
+    if use_ld_balancing and oof is None:
+        oof = fit_oof_sim(X, y, n_folds=5, seed=seed, use_irls=False)
+
+    stats_orig = [
+        compute_triad_cell_stats(
+            X, y, i, j, k,
+            mode="pairwise", oof=oof, use_ld_balancing=use_ld_balancing,
+            pair_list_in_oof=pair_list_in_oof,
+        )
+        for (i, j, k) in triads
+    ]
+
+    rng = np.random.default_rng(seed + 88103)
+    xi = rng.choice(np.array([-1, 1], dtype=np.int8), size=(N, n_boot))
+
+    proj_add = ACM3WayProjector(mode="additive")
+    proj_chain = ACM3WayProjector(mode="chain")
+    proj_pair = ACM3WayProjector(mode="pairwise")
+
+    res_add = run_acm_3way(
+        X, y, proj_add, candidate_triads=triads, oof=oof,
+        pair_list_in_oof=pair_list_in_oof, use_ld_balancing=use_ld_balancing,
+        n_boot=n_boot, seed=seed, xi=xi, fast_max_only=fast_max_only,
+        precomputed_stats=stats_orig, n_obs_random_starts=n_obs_random_starts,
+        obs_polish_rounds=obs_polish_rounds, n_boot_random_starts=n_boot_random_starts,
+    )
+
+    orientations = (
+        ("ij_given_k", (0, 1, 2)),
+        ("ik_given_j", (0, 2, 1)),
+        ("jk_given_i", (1, 2, 0)),
+    )
+    res_chain: Dict[str, Dict] = {}
+    for o_idx, (label, perm) in enumerate(orientations):
+        p_idx = _triad_perm_index(perm)
+        inv_p = np.argsort(p_idx).astype(np.int32)
+        stats_p = [permute_triad_cell_stats(st, perm) for st in stats_orig]
+        ws_chain: List[List[np.ndarray]] = []
+        fb_chain: List[Optional[Tuple[float, np.ndarray, np.ndarray, np.ndarray]]] = []
+        for idx in range(M):
+            v_add_perm = (BASIS_ADD_3WAY @ res_add["betas"][idx])[p_idx]
+            b_ws = BASIS_CHAIN_3WAY.T @ v_add_perm
+            nrm = float(np.linalg.norm(b_ws))
+            b_unit = (b_ws / nrm) if nrm > 1e-12 else np.zeros(BASIS_CHAIN_3WAY.shape[1], dtype=np.float64)
+            ws_chain.append([b_unit] if nrm > 1e-12 else [])
+            fb_chain.append((
+                float(res_add["t_obs"][idx]),
+                res_add["projs"][idx][p_idx],
+                b_unit,
+                inv_p[res_add["ords"][idx]],
+            ))
+        res_chain[label] = run_acm_3way(
+            X, y, proj_chain, candidate_triads=triads, oof=oof,
+            pair_list_in_oof=pair_list_in_oof, use_ld_balancing=use_ld_balancing,
+            n_boot=n_boot, seed=seed + 100 * (o_idx + 1), xi=xi, fast_max_only=fast_max_only,
+            precomputed_stats=stats_p, warm_extra_starts=ws_chain,
+            parent_fallbacks=fb_chain,
+            n_obs_random_starts=n_obs_random_starts, obs_polish_rounds=obs_polish_rounds,
+            n_boot_random_starts=n_boot_random_starts,
+        )
+
+    ws_pair: List[List[np.ndarray]] = []
+    fb_pair: List[Optional[Tuple[float, np.ndarray, np.ndarray, np.ndarray]]] = []
+    for idx in range(M):
+        cand_ws = []
+        best_c_sse = float("inf")
+        best_fb: Optional[Tuple[float, np.ndarray, np.ndarray, np.ndarray]] = None
+        for label, perm in orientations:
+            p_idx = _triad_perm_index(perm)
+            v_perm = BASIS_CHAIN_3WAY @ res_chain[label]["betas"][idx]
+            v_orig = np.empty(64, dtype=np.float64)
+            v_orig[p_idx] = v_perm
+            b_ws = BASIS_PAIR_3WAY.T @ v_orig
+            nrm = float(np.linalg.norm(b_ws))
+            b_unit = (b_ws / nrm) if nrm > 1e-12 else np.zeros(BASIS_PAIR_3WAY.shape[1], dtype=np.float64)
+            if nrm > 1e-12:
+                cand_ws.append(b_unit)
+            c_sse = float(res_chain[label]["t_obs"][idx])
+            if c_sse < best_c_sse:
+                best_c_sse = c_sse
+                proj_orig = np.empty(64, dtype=np.float64)
+                proj_orig[p_idx] = res_chain[label]["projs"][idx]
+                ord_orig = p_idx[res_chain[label]["ords"][idx]]
+                best_fb = (c_sse, proj_orig, b_unit, ord_orig)
+        ws_pair.append(cand_ws)
+        fb_pair.append(best_fb)
+
+    res_pair = run_acm_3way(
+        X, y, proj_pair, candidate_triads=triads, oof=oof,
+        pair_list_in_oof=pair_list_in_oof, use_ld_balancing=use_ld_balancing,
+        n_boot=n_boot, seed=seed + 500, xi=xi, fast_max_only=fast_max_only,
+        precomputed_stats=stats_orig, warm_extra_starts=ws_pair,
+        parent_fallbacks=fb_pair,
+        n_obs_random_starts=n_obs_random_starts, obs_polish_rounds=obs_polish_rounds,
+        n_boot_random_starts=n_boot_random_starts,
+    )
+
+    records: List[Dict] = []
+    regimes: List[str] = []
+    for idx, (i, j, k) in enumerate(triads):
+        p_add = float(res_add["p_fwer_envelope"][idx])
+        p_ij = float(res_chain["ij_given_k"]["p_fwer_envelope"][idx])
+        p_ik = float(res_chain["ik_given_j"]["p_fwer_envelope"][idx])
+        p_jk = float(res_chain["jk_given_i"]["p_fwer_envelope"][idx])
+        p_pair = float(res_pair["p_fwer_envelope"][idx])
+        reg = classify_scalefree_regime(p_add, p_ij, p_ik, p_jk, p_pair, alpha=alpha)
+        regimes.append(reg)
+
+        rec: Dict = {
+            "triad": [int(i), int(j), int(k)],
+            "t_add": float(res_add["t_obs"][idx]),
+            "t_chain_ij_k": float(res_chain["ij_given_k"]["t_obs"][idx]),
+            "t_chain_ik_j": float(res_chain["ik_given_j"]["t_obs"][idx]),
+            "t_chain_jk_i": float(res_chain["jk_given_i"]["t_obs"][idx]),
+            "t_pair": float(res_pair["t_obs"][idx]),
+            "p_fwer_add": p_add,
+            "p_fwer_chain_ij_k": p_ij,
+            "p_fwer_chain_ik_j": p_ik,
+            "p_fwer_chain_jk_i": p_jk,
+            "p_fwer_pair": p_pair,
+            "min_interior_active_64": int(stats_orig[idx]["n_interior_active_64"]),
+            "regime": reg,
+        }
+        if include_fixed_link_anova:
+            fl_ij = fixed_link_chain_anova_test(X, y, i, j, k)
+            fl_ik = fixed_link_chain_anova_test(X, y, i, k, j)
+            fl_jk = fixed_link_chain_anova_test(X, y, j, k, i)
+            rec["fixed_link_p_ij_k"] = fl_ij["p_value"]
+            rec["fixed_link_p_ij_k_bonf"] = min(1.0, fl_ij["p_value"] * max(M, 1))
+            rec["fixed_link_p_ik_j_bonf"] = min(1.0, fl_ik["p_value"] * max(M, 1))
+            rec["fixed_link_p_jk_i_bonf"] = min(1.0, fl_jk["p_value"] * max(M, 1))
+        records.append(rec)
+
+    regime_counts = {
+        r: int(sum(1 for x in regimes if x == r))
+        for r in (
+            "R0_additive",
+            "R1_single_edge",
+            "R2_chain_fork",
+            "R3_pairwise_triangle",
+            "R4_irreducible_3way",
+        )
+    }
+
+    return {
+        "triads": triads,
+        "alpha": alpha,
+        "n_triads": M,
+        "records": records,
+        "regime_counts": regime_counts,
+        "res_add": res_add,
+        "res_chain": res_chain,
+        "res_pair": res_pair,
+    }
+
+
 __all__ = [
     "BASIS_CHAIN_3WAY",
     "calibrate_triplet",
@@ -497,8 +767,12 @@ __all__ = [
     "calibrate_weft_secant",
     "calibrate_weft_secant_excess",
     "classify_regime",
+    "classify_scalefree_regime",
     "fit_ntf_kl",
     "fit_ntf_kl_batch",
+    "fixed_link_chain_anova_test",
     "flattening_singular_values",
+    "permute_triad_cell_stats",
+    "run_scalefree_skeleton_triads",
     "scott_lp_3way_chain",
 ]
