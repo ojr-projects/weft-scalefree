@@ -856,7 +856,7 @@ def _cross_tabulate_k3(
             "mochi2_all_converged": m2_conv,
             "vcregression_cg_iters": int(vc_fit["cg_iters"]),
             "vcregression_cg_rel_res": float(vc_fit["cg_rel_res"]),
-            "vcregression_converged": bool(vc_fit["converged"]),
+            "vcregression_converged": bool(vc_fit["cg_converged"]),
         },
         "cross_tab": {
             "dr_cert_and_sim_k3": int(np.sum(cert_dr & sim_sig)),

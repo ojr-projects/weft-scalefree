@@ -3,7 +3,7 @@
 > **Governance & Freeze Status:** COMMITTED & FROZEN BEFORE UNSEALING `VAL_DEV` (`Mode A → AUDIT 1 DEV Freeze`).
 > **Physical Vault Seal (`T01-S19`, `T04-S21`, `T04-S22`, `U-S3`):** Both `VAL_DEV` and `VAULT_FINAL` remain **100% SEALED** until Claude Fable issues a **`GO`** verdict on unified `AUDIT 1`; held-out files are **hashed for SHA256 verification, never parsed** during `SANDBOX` (`U-S3`). `VAL_DEV` may be executed **ONCE ONLY** via `scripts/run_val_dev_confirmatory.py --split val_dev --confirm-audit1-go` after `AUDIT 1 GO`, creating `splits/VAL_DEV_OPENED.lock` **only after** all pre-lock checks pass and **before reading row 1**.
 > **Split Law & Checksum Manifests:** [`splits/SPLIT_PROTOCOL.md`](SPLIT_PROTOCOL.md) | [`splits/SHA256SUMS`](SHA256SUMS) | [`splits/VAL_DEV_RUNNER_SHA256SUMS.txt`](VAL_DEV_RUNNER_SHA256SUMS.txt)
-> **Locked One-Shot Runner:** [`scripts/run_val_dev_confirmatory.py`](../scripts/run_val_dev_confirmatory.py) (`SHA256: 6488d8536fc57794f31017dae01357800f504c379e1f9bd731c49895a17b8dd9`)
+> **Locked One-Shot Runner:** [`scripts/run_val_dev_confirmatory.py`](../scripts/run_val_dev_confirmatory.py) (`SHA256: 86c219c4d15ce555c329e9b8564544904a7c42ddbf8a1eb55588b5aed4210f37`)
 
 ---
 
