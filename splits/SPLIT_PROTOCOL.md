@@ -2,7 +2,7 @@
 
 > **Governance Mode:** Two-Speed `SANDBOX` (`DEV` & synthetic only) $\to$ Builder-Submitted `CONFIRMATORY` (`AUDIT 1` on `DEV` $\to$ `AUDIT 2` single-shot `VAL_DEV` $\to$ `AUDIT 3` single-shot `VAULT_FINAL`).
 > **Zero-Leakage Mandate (`AGENTS.md` §2.4):** All held-out vaults (`VAL_DEV` and `VAULT_FINAL`) remain **100% physically sealed** throughout `SANDBOX` and `AUDIT 1`. Every parser MUST enforce a **first-line vault exclusion guard** via `weft_scalefree.vault_guard` and pre-read `splits/VAL_DEV_OPENED.lock` / `splits/VAULT_FINAL_OPENED.lock` sentinels (`T01-S19`, `T04-S21`).
-> **Legacy Traceability:** All upstream split rules and sealed-file SHA256 digests are inherited verbatim from [`legacy/PROVENANCE.md`](../legacy/PROVENANCE.md) without re-opening any sealed file.
+> **Legacy & Seal Traceability (`U-S3`):** Upstream split rules and `VAULT_FINAL` digests are inherited from [`legacy/PROVENANCE.md`](../legacy/PROVENANCE.md); sealed held-out files in `/home/oliver/data/weft_shared/` are **hashed for SHA256 verification, never parsed** during `SANDBOX` and `AUDIT 1` (see §2 disclosure `U-S3`).
 
 ---
 
@@ -26,7 +26,7 @@ Because upstream tracks `01_weft_skeleton` and `04_weft_scalefree` used independ
 
 | Dataset | Upstream Source | `DEV_unified` (`SANDBOX` Allowed) | `VAL_DEV_unified` (**SEALED**) | `VAULT_FINAL_unified` (**SEALED**) | First-Line `DEV` Parser Guard |
 |---|---|---|---|---|---|
-| **3. Arm-1B `Dorado WGA`** (Genomic LD Control) | `04_weft_scalefree` | *P. syringae* 1448A `Psph` (`NC_005773.3`, `+`-strand A-sites, `d_thin = 100 bp`, `N = 15,000` Track-04 baseline / up to `20,000` thinned sites unified `DEV` from `Psph_WGA_Dorado.bed.part`). | *P. syringae* `DC3000` (`NC_004578.1`, Zenodo `15165726` MD5 `dc3fe048bba8a98f27deade67a21e178` + NCBI `GCF_000007805.1`). | `BC` & `kp` strains (`BCWT`, `BCWGA`, `kp_wgs`, `kp_wga`). | `assert_arm1b_allowed(token, "dev")` — aborts on `DC3000`, `NC_004578`, `BCWT`, `BCWGA`, `kp_wgs`, `kp_wga`. |
+| **3. Arm-1B `Dorado WGA`** (Genomic LD Control) | `04_weft_scalefree` | *P. syringae* 1448A `Psph` (`NC_005773.3`, `+`-strand A-sites, `d_thin = 100 bp`, `N = 15,000` Track-04 baseline / up to `20,000` thinned sites unified `DEV` from `Psph_WGA_Dorado.bed.part`). | *P. syringae* `DC3000` (`NC_004578.1`, staged `/home/oliver/data/weft_shared/arm1b_val_dev/`: Zenodo `15165726` MD5 `dc3fe048bba8a98f27deade67a21e178` / SHA256 `53da97af...` + NCBI `GCF_000007805.1` SHA256 `7b1cdd4e...`, **byte-downloaded & hashed only, never parsed**). | `BC` & `kp` strains (`BCWT`, `BCWGA`, `kp_wgs`, `kp_wga`). | `assert_arm1b_allowed(token, "dev")` — aborts on `DC3000`, `NC_004578`, `BCWT`, `BCWGA`, `kp_wgs`, `kp_wga`. |
 | **4. PCAWG `APOBEC3A`** (`SBS2` & `SBS13` + `null/`) | `01_weft_skeleton` | `discovery/` & `null/` odd autosomes (`chr1,3,5,7,9,11,13,15,17,19,21`). | `discovery/` & `null/` even autosomes + `chrX` (`chr2,4,...,22,chrX`). | `/home/oliver/data/weft_shared/pcawg/cohorts/validation/` (`SBS2.tsv.gz`, `SBS13.tsv.gz`). | `if chrom not in PCAWG_DEV_CHROMS: continue` (never open `validation/`). |
 | **5. Phillips `CR9114`** ($2^{16} = 65{,}536$) | `06_weft_protdd` | `bucket in {0, 1}` with `sha256("weft_protdd_cr9114_v1:" + geno16)[:8] % 4`. | `bucket == 2` (~25%, ~16,384 variants). | `bucket == 3` (~25%, ~16,384 variants). | `if cr9114_bucket(geno) >= 2: continue` |
 | **6. Moulana `Omicron BA.1 RBD`** ($2^{15} = 32{,}768$) | `06_weft_protdd` | `bucket in {0, 1}` with `sha256("weft_protdd_omicron_rbd_v1:" + geno15)[:8] % 4`. | `bucket == 2` (~25%, ~8,192 variants). | `bucket == 3` (~25%, ~8,192 variants). | `if omicron_bucket(geno) >= 2: continue` |
@@ -34,24 +34,25 @@ Because upstream tracks `01_weft_skeleton` and `04_weft_scalefree` used independ
 
 ### Inherited Dataset Disclosures & Scope Boundaries
 1. **Arm-1B Partial-BED Disclosure (`T04-S10`, `T04-S17`):** `Psph_WGA_Dorado.bed.part` is a 112 MB partial chromosome prefix (`NC_005773.3:1..2,603,920`, ~44% of chromosome, `25,029` thinned sites; `15,000` subsampled Track-04 baseline, up to `20,000` thinned sites unified `DEV`).
-2. **PCAWG `APOBEC3A` Disclosures (`T01-S1`, `T01-S9`, `T01-S14e`, `T01-S18`):** `chrY` is unassigned; `VAL_DEV` includes hemizygous `chrX`; odd/even chromosome splitting shares cancer donors across splits; upstream control matching is `chromosome x trinucleotide` only; `cohorts/null/SBS{2,13}_ctrl_null.tsv.gz` is control-vs-control pseudo-label calibration (validates statistical calibration only, cannot detect case-control confounding); triad `(2, 3, 4)` is explicitly labelled `Track-03-informed`.
-3. **Excluded Upstream Exploratory Targets:** `GENCODE v46` 5'SS (`T01-S5` Berkson selection) and `Rfam` tRNA/SAM-I (`T01-S9/S10` alignment provenance) are excluded from the confirmatory funnel.
-4. **Strictly Fenced `[EXPLORATORY — NOT FWER-CALIBRATED]` Modules:** `exploratory_matched_fisher_dd` and `Omicron` mAb epitope MWU rankings (`exploratory_epitope_rank_concentration`) carry mandatory non-confirmatory tags (`T06-S60`) and are excluded from confirmatory claims.
+2. **PCAWG `APOBEC3A` Disclosures (`T01-S1`, `T01-S9`, `T01-S14e`, `T01-S18`, `U-S4`):** `chrY` is unassigned; `VAL_DEV` includes hemizygous `chrX`; odd/even chromosome splitting shares cancer donors across splits; upstream control matching is `chromosome x trinucleotide` only; `cohorts/null/SBS{2,13}_ctrl_null.tsv.gz` is control-vs-control pseudo-label calibration (validates Type I statistical calibration only, cannot detect case-control confounding); triad `(2, 3, 4)` is explicitly labelled `Track-03-informed` secondary. **Dated Pre-Fixation Record (`U-S4`):** `legacy/01_weft_skeleton/splits/SPLIT_PROTOCOL.md` and the initial APOBEC3A `DEV` run were created `2026-12-04 11:11–11:36 UTC`, prior to `03_weft_repair` accessing `cohorts/validation/` (`2026-12-04 19:21–20:03 UTC`).
+3. **`VAULT_FINAL` Byte-Hash Disclosure (`U-S3`):** During `SANDBOX` (`2026-12-06T15:18:13Z–15:18:21Z`), clean-context review subagent `4e726146` ran `sha256sum -c splits/SHA256SUMS`, byte-hashing `/home/oliver/data/weft_shared/pcawg/cohorts/validation/SBS{2,13}.tsv.gz` without decompressing or parsing any row (matching `validation/SBS2.tsv.gz` `atime = 15:18:21 UTC`). All held-out files are strictly **hashed for SHA256 verification, never parsed**.
+4. **Excluded Targets & Rep-1 Disclosure (`U-S10`):** `GENCODE v46` 5'SS (`T01-S5` Berkson selection) and `Rfam` tRNA/SAM-I (`T01-S9/S10` alignment provenance) are excluded from the confirmatory funnel. `Emibetuzumab PSERM` (`F7`) evaluates **Rep 2 only** (`Ag1_P` vs `Ova_P`); Rep 1 contains severe clonal jackpot outliers (`T06-S35`) and is excluded by protocol.
+5. **Strictly Fenced `[EXPLORATORY — NOT FWER-CALIBRATED]` Modules:** `exploratory_matched_fisher_dd` and `Omicron` mAb epitope MWU rankings (`exploratory_epitope_rank_concentration`) carry mandatory non-confirmatory tags (`T06-S60`) and are excluded from confirmatory claims.
 
 ---
 
 ## 3. Pre-Read Lock Sentinels & Runtime Enforcement (`T01-S19`, `T04-S21`, `T04-S22`)
 
-1. Any `VAL_DEV` or `VAULT_FINAL` confirmatory execution MUST invoke `vault_guard.acquire_vault_unseal_lock(...)` **before reading row 1** of any held-out file.
+1. Any `VAL_DEV` or `VAULT_FINAL` confirmatory execution MUST pass all pre-lock integrity checks (`assert_no_data_env_overrides`, staged input & `DC3000` MD5/SHA256 verification, `verify_compiled_cache_integrity(force_rebuild=True)`) and invoke `vault_guard.acquire_vault_unseal_lock(...)` **before reading row 1** of any held-out file (`U-S1`, `U-S11`).
 2. `acquire_vault_unseal_lock` enforces:
    - explicit CLI authorization (`--confirm-audit1-go` for `VAL_DEV`, `--confirm-audit2-go` for `VAULT_FINAL`);
    - clean tracked git tree (`enforce_clean_tree`) across `src/weft_scalefree`, `scripts`, and `splits`;
    - exact runtime SHA256 match of the frozen runner and all imported `src/weft_scalefree` modules (`verify_runtime_hashes`);
-   - atomic `O_CREAT | O_EXCL` creation + `os.fsync` of `splits/VAL_DEV_OPENED.lock` (or `splits/VAULT_FINAL_OPENED.lock`) recording `opened_utc`, `git_head`, `runner_sha256`, and `import_sha256` (so repeat executions fail immediately with `VaultAlreadyOpenedError`).
+   - refusal of `WEFT_*` data-path override env vars (`assert_no_data_env_overrides`) and atomic `O_CREAT | O_EXCL` creation + `os.fsync` of `splits/VAL_DEV_OPENED.lock` (or `splits/VAULT_FINAL_OPENED.lock`) recording `opened_utc`, `git_head`, `runner_sha256`, `import_sha256`, and `thread_env` (so repeat executions fail immediately with `VaultAlreadyOpenedError`).
 
 ---
 
-## 4. Locked Input SHA256 Checksums (Inherited Verbatim — Zero Sealed Files Re-Opened)
+## 4. Locked Input SHA256 Checksums (Sealed Vaults Hashed for SHA256 Verification Only, Never Parsed)
 
 | Dataset | File Path | Vault Role | SHA256 |
 |---|---|---|---|
@@ -63,6 +64,8 @@ Because upstream tracks `01_weft_skeleton` and `04_weft_scalefree` used independ
 | Wong 2018 | `/home/oliver/data/weft_shared/wong2018_loci/psi_9nt.txt` | Raw MPSA (`DEV`+sealed vaults) | `c86059ef2d89179f04a604b5a730751c3f55fbb7e918c33593427245350f3984` |
 | Arm-1B `DEV` | `/home/oliver/code/weft-hillclimb/scratch/04_weft_scalefree/arm1b/Psph_WGA_Dorado.bed.part` | `DEV` partial BED | `166cabd18369f00dba5aa7a8b92cd4b7fe1c7c363650c6e82f95d80ccaa93894` |
 | Arm-1B `DEV` | `/home/oliver/code/weft-hillclimb/scratch/04_weft_scalefree/arm1b/Psph.fna.gz` | `DEV` reference | `d29a8266d2ff393761afd48fb8f4bf599374b4f5dd86e37a7a8836427d8385e4` |
+| Arm-1B `VAL_DEV` | `/home/oliver/data/weft_shared/arm1b_val_dev/DC3000WGA_Dorado.bed` | `VAL_DEV` BED (**SEALED**, MD5 `dc3fe048bba8a98f27deade67a21e178`) | `53da97af8b9f7df79e725663a12096f526c2ea2c9e86512b245f2f95216fb530` |
+| Arm-1B `VAL_DEV` | `/home/oliver/data/weft_shared/arm1b_val_dev/DC3000.fna.gz` | `VAL_DEV` reference (**SEALED**) | `7b1cdd4e8fd294265fd5239e1e1e149a762701cd43bd35a9687258385320400c` |
 | PCAWG `APOBEC3A` | `/home/oliver/data/weft_shared/pcawg/cohorts/discovery/SBS2.tsv.gz` | `DEV` (odd) + `VAL_DEV` (even+X, **SEALED**) | `765ba9ed3151288ed8a6777ef07b274f5802553e0650970dc7d39be431439975` |
 | PCAWG `APOBEC3A` | `/home/oliver/data/weft_shared/pcawg/cohorts/discovery/SBS13.tsv.gz` | `DEV` (odd) + `VAL_DEV` (even+X, **SEALED**) | `cd05cd39e86c89f587c33a61ddb7ecaae7e59c4e1422265dff61d3a74c8f267e` |
 | PCAWG `APOBEC3A` | `/home/oliver/data/weft_shared/pcawg/cohorts/null/SBS2_ctrl_null.tsv.gz` | Control-vs-control null (`DEV` odd) | `3eba2bfd92456c62214ba23913b687740f3aaf5b4a6ce1d8ee1e754254dc2a1b` |

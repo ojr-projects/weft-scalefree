@@ -1,7 +1,7 @@
 {
   "version": "v0.2_integration_c_unified_dev",
-  "elapsed_seconds": 261.13,
-  "scope_note": "SANDBOX Integration C (DEV & synthetic only via unified `weft_scalefree`; VAL_DEV & VAULT_FINAL 100% SEALED): Arm-1B WEFT_ANOVA_raw=90/231 -> ACM-L2=0/231; APOBEC3A real_genome_null_dev=0/91 & 0/91; CR9114 H3 matched-order SIM-k2 minus MoCHI-3S dR2=+0.00617 (5/5 folds+); PSERM Rep2 fair l2_add: null_proj=+0.00002, Harm28=+0.01211, HarmPerp=+0.01391; Gate3 20-AA indep_null stepdown=0/15; elapsed=261.13s.",
+  "elapsed_seconds": 525.78,
+  "scope_note": "SANDBOX Integration C (DEV & synthetic only via unified `weft_scalefree`; VAL_DEV & VAULT_FINAL 100% SEALED): Arm-1B WEFT_ANOVA_raw=90/231 -> ACM-L2=0/231; APOBEC3A real_genome_null_dev=0/91 & 0/91; CR9114 H3 converged: SIM-k2 minus MoCHI-2S dR2=+0.00956 (5/5+), SIM-k3 minus VC dR2=+0.01895, SIM-k2 minus 2-trait MoCHI-3S dR2=+0.00016; PSERM Rep2 fair l2_add: null_proj=+0.00002, Harm28=+0.01211, HarmPerp=+0.01391; Gate3 20-AA indep_null stepdown=0/15; elapsed=525.78s.",
   "fairness_note": "Computed fairness/scope metrics: vaults_sealed=VAL_DEV & VAULT_FINAL untouched; exploratory_fenced=True; pserm_variant_mde80=0.00517.",
   "arm1b_dorado_dev": {
     "bed_used": "Psph_WGA_Dorado.bed.part",
@@ -17,7 +17,7 @@
       "ACM_L2_gms": 0,
       "ACM_L2_envelope": 0
     },
-    "elapsed_sec": 35.01
+    "elapsed_sec": 27.67
   },
   "pcawg_apobec3a_dev": {
     "SBS2": {
@@ -373,75 +373,176 @@
       }
     },
     "limitations_disclosure": "Chromosome-parity split (odd autosomes DEV vs even+chrX VAL_DEV) shares donors across splits; PCAWG controls are chromosome x trinucleotide matched without mappability/repeat matching.",
-    "elapsed_sec": 5.26
+    "elapsed_sec": 4.88
   },
   "cr9114_oof_benchmark_dev": {
     "N_dev": 32613,
     "n_vault_skipped": 32699,
     "H1": {
       "mochi_2state_k2": 0.95023,
-      "mochi_3state_joint_k2": 0.96144,
+      "mochi_3state_joint_k2": 0.95892,
       "vcregression_full": 0.96009,
-      "weft_sim_k2_136col": 0.95367,
+      "weft_sim_k2_136col": 0.95421,
       "sim_k2_minus_mochi3_k2": {
-        "pooled_delta_r2": -0.00776,
-        "fold_mean_delta_r2": -0.00777,
-        "paired_se": 0.00028,
-        "paired_t_fold_stability": -27.65,
-        "paired_p_fold_two_sided": 1.018e-05,
+        "pooled_delta_r2": -0.00471,
+        "fold_mean_delta_r2": -0.00472,
+        "paired_se": 0.00018,
+        "paired_t_fold_stability": -25.75,
+        "paired_p_fold_two_sided": 1.351e-05,
         "n_folds_positive": 0,
-        "min_fold_delta": -0.00852,
+        "min_fold_delta": -0.00507,
         "fold_deltas": [
-          -0.00852,
-          -0.00708,
-          -0.00722,
-          -0.00826,
-          -0.00779
+          -0.00503,
+          -0.00434,
+          -0.00421,
+          -0.00494,
+          -0.00507
         ],
         "per_obs_paired_se_test": {
           "n_obs": 32613,
-          "mean_mse_reduction": -0.0031514,
-          "delta_r2_equiv": -0.00776,
-          "z_stat": -24.47,
-          "p_two_sided": 3.242e-132
+          "mean_mse_reduction": -0.0019129,
+          "delta_r2_equiv": -0.00471,
+          "z_stat": -15.9,
+          "p_two_sided": 5.902e-57
         }
       }
     },
     "H3": {
       "frac_dead_floor_88pct_check": 0.8904,
-      "mochi_2state_k2": 0.96643,
-      "mochi_3state_joint_k2": 0.9721,
+      "mochi_2state_k2": 0.96872,
+      "mochi_2state_best_l2": 0.0,
+      "mochi_3state_joint_k2": 0.97812,
       "mochi_3state_joint_l2": 0.0001,
-      "vcregression_full": 0.96173,
+      "vcregression_full": 0.96493,
       "weft_sim_k1": 0.91549,
-      "weft_sim_k2_136col": 0.97827,
+      "weft_sim_k2_136col": 0.97828,
       "weft_sim_adaptive_k3": 0.98388,
-      "sim_k2_minus_mochi3_k2_matched_order": {
-        "pooled_delta_r2": 0.00617,
-        "fold_mean_delta_r2": 0.00617,
-        "paired_se": 0.00045,
-        "paired_t_fold_stability": 13.7,
-        "paired_p_fold_two_sided": 0.0001645,
+      "sim_k2_minus_mochi2_k2_single_trait": {
+        "pooled_delta_r2": 0.00956,
+        "fold_mean_delta_r2": 0.00957,
+        "paired_se": 0.00055,
+        "paired_t_fold_stability": 17.49,
+        "paired_p_fold_two_sided": 6.279e-05,
         "n_folds_positive": 5,
-        "min_fold_delta": 0.00528,
+        "min_fold_delta": 0.00844,
         "fold_deltas": [
-          0.00603,
-          0.00768,
-          0.00659,
-          0.00528,
-          0.00528
+          0.00884,
+          0.0116,
+          0.00961,
+          0.00844,
+          0.00934
         ],
         "per_obs_paired_se_test": {
           "n_obs": 32613,
-          "mean_mse_reduction": 0.00081945,
-          "delta_r2_equiv": 0.00617,
-          "z_stat": 13.01,
-          "p_two_sided": 1.127e-38
+          "mean_mse_reduction": 0.0012701,
+          "delta_r2_equiv": 0.00956,
+          "z_stat": 20.42,
+          "p_two_sided": 1.176e-92
         }
+      },
+      "sim_k2_minus_mochi3_k2_matched_order": {
+        "pooled_delta_r2": 0.00016,
+        "fold_mean_delta_r2": 0.00016,
+        "paired_se": 0.00016,
+        "paired_t_fold_stability": 1.0,
+        "paired_p_fold_two_sided": 0.3723,
+        "n_folds_positive": 3,
+        "min_fold_delta": -0.0003,
+        "fold_deltas": [
+          0.00026,
+          0.0002,
+          0.00065,
+          -2e-05,
+          -0.0003
+        ],
+        "per_obs_paired_se_test": {
+          "n_obs": 32613,
+          "mean_mse_reduction": 2.1362e-05,
+          "delta_r2_equiv": 0.00016,
+          "z_stat": 0.52,
+          "p_two_sided": 0.6065
+        }
+      },
+      "sim_k3_minus_vc": {
+        "pooled_delta_r2": 0.01895,
+        "fold_mean_delta_r2": 0.01899,
+        "paired_se": 0.00436,
+        "paired_t_fold_stability": 4.35,
+        "paired_p_fold_two_sided": 0.01213,
+        "n_folds_positive": 5,
+        "min_fold_delta": 0.00804,
+        "fold_deltas": [
+          0.00991,
+          0.02836,
+          0.02021,
+          0.00804,
+          0.02843
+        ],
+        "per_obs_paired_se_test": {
+          "n_obs": 32613,
+          "mean_mse_reduction": 0.0025189,
+          "delta_r2_equiv": 0.01895,
+          "z_stat": 40.2,
+          "p_two_sided": 0.0
+        }
+      },
+      "sim_k3_minus_mochi3_k2": {
+        "pooled_delta_r2": 0.00577,
+        "fold_mean_delta_r2": 0.00576,
+        "paired_se": 0.00019,
+        "paired_t_fold_stability": 30.3,
+        "paired_p_fold_two_sided": 7.064e-06,
+        "n_folds_positive": 5,
+        "min_fold_delta": 0.00542,
+        "fold_deltas": [
+          0.00557,
+          0.00542,
+          0.00599,
+          0.00543,
+          0.0064
+        ],
+        "per_obs_paired_se_test": {
+          "n_obs": 32613,
+          "mean_mse_reduction": 0.00076652,
+          "delta_r2_equiv": 0.00577,
+          "z_stat": 17.01,
+          "p_two_sided": 7.155e-65
+        }
+      },
+      "mochi_2state_convergence": {
+        "fold_nits": [
+          726,
+          651,
+          592,
+          603,
+          555
+        ],
+        "all_folds_converged": true
+      },
+      "mochi_3state_convergence": {
+        "fold_nits": [
+          1282,
+          1443,
+          1370,
+          1405,
+          1265
+        ],
+        "all_folds_converged": true
+      },
+      "vcregression_convergence": {
+        "fold_cg_iters": [
+          260,
+          361,
+          364,
+          347,
+          315
+        ],
+        "max_cg_rel_res": 9.683387394673055e-07,
+        "all_folds_converged": true
       }
     },
-    "cv_overlap_caveat_T06_S61c": "Standard 5-fold CV paired fold deltas share 60% training overlap across folds so fold SE anti-conservatively understates variance vs nested/independent splits; supported alongside 5/5 positive folds on H3 and per_obs_paired_se_test.",
-    "elapsed_sec": 76.17
+    "cv_overlap_caveat_T06_S61c": "Standard 5-fold CV paired fold deltas share 60% training overlap across folds so fold SE anti-conservatively understates variance vs nested/independent splits; supported alongside 5/5 positive folds on H3 and per_obs_paired_se_test. Note (U-S2): converged 2-trait MoCHI-3S Joint k2 (415 params, 1021-1203 iters) ties single-trait WEFT-SIM k2 (~159 params), whereas single-trait matched-order SIM-k2 clearly beats converged MoCHI-2S k2 and SIM-k3 clearly beats converged vcregression.",
+    "elapsed_sec": 240.68
   },
   "pserm_emibetuzumab_dev": {
     "n_r2_dev_variants_min_tot_10": 5018,
@@ -465,7 +566,7 @@
       "n_splits": 20
     },
     "full28_minus_add": {
-      "mean": 0.01264,
+      "mean": 0.01265,
       "sd_across_splits": 0.00171,
       "n_pos": 20,
       "n_splits": 20
@@ -475,7 +576,7 @@
       "median_variant_z": 6.51,
       "median_variant_mde80": 0.00517
     },
-    "elapsed_sec": 17.17
+    "elapsed_sec": 31.34
   },
   "gate3_aa_harmonic_skat": {
     "n_reps": 15,
@@ -542,7 +643,7 @@
       }
     },
     "boundary_note_T06_S61a": "16-df Harmonic Wald finite-sample calibration boundary sits at n_dm ~ 128 on active manifold (matching Track 06 observation) whereas B^perp SKAT uses the soft-threshold functional (z^2 - 2)_+^2 rather than a pure 1-df sum-of-squares quadratic Wald statistic.",
-    "elapsed_sec": 127.2
+    "elapsed_sec": 220.72
   },
   "exploratory_fence_audit": {
     "top_level_all_clean": true,

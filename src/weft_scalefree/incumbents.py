@@ -194,9 +194,10 @@ def krawtchouk_matrix(L: int) -> np.ndarray:
 def fit_vcregression(
     X: np.ndarray,
     y: np.ndarray,
-    max_cg_iter: int = 120,
+    max_cg_iter: int = 1000,
     cg_tol: float = 1e-6,
     noise_var_override: Optional[float] = None,
+    require_converged: bool = True,
 ) -> Dict:
     """Fit exact Zhou & McCandlish (Nat Commun 2020) Variance-Component Regression on {0,1}^L."""
     N, L = X.shape
@@ -274,20 +275,32 @@ def fit_vcregression(
     rs_old = float(r @ r)
     b_norm = math.sqrt(max(rs_old, 1e-24))
     cg_iters = 0
-    for it in range(max_cg_iter):
-        cg_iters = it + 1
-        Ap = matvec_A(p)
-        pAp = float(p @ Ap)
-        if pAp <= 1e-20:
-            break
-        step = rs_old / pAp
-        alpha += step * p
-        r -= step * Ap
-        rs_new = float(r @ r)
-        if math.sqrt(rs_new) <= cg_tol * b_norm:
-            break
-        p = r + (rs_new / rs_old) * p
-        rs_old = rs_new
+    cg_converged = rs_old <= (cg_tol * b_norm) ** 2
+    cg_rel_res = math.sqrt(max(rs_old, 0.0)) / b_norm if rs_old > 0.0 else 0.0
+    if not cg_converged:
+        for it in range(max_cg_iter):
+            cg_iters = it + 1
+            Ap = matvec_A(p)
+            pAp = float(p @ Ap)
+            if pAp <= 1e-20:
+                cg_rel_res = math.sqrt(max(rs_old, 0.0)) / b_norm
+                cg_converged = bool(cg_rel_res <= cg_tol)
+                break
+            step = rs_old / pAp
+            alpha += step * p
+            r -= step * Ap
+            rs_new = float(r @ r)
+            cg_rel_res = math.sqrt(max(rs_new, 0.0)) / b_norm
+            if cg_rel_res <= cg_tol:
+                cg_converged = True
+                break
+            p = r + (rs_new / rs_old) * p
+            rs_old = rs_new
+    if require_converged and not cg_converged:
+        raise RuntimeError(
+            f"fit_vcregression CG did not converge: iters={cg_iters}/{max_cg_iter}, "
+            f"rel_res={cg_rel_res:.3e} > tol={cg_tol:.3e}"
+        )
 
     alpha_full = np.zeros(M, dtype=np.float64)
     alpha_full[idx] = alpha
@@ -307,6 +320,10 @@ def fit_vcregression(
         "sigma2_e": float(sigma2_e),
         "noise_frac": float(sigma2_e / max(var_y, 1e-12)),
         "cg_iters": cg_iters,
+        "cg_max_iter": max_cg_iter,
+        "cg_tol": cg_tol,
+        "cg_rel_res": float(cg_rel_res),
+        "cg_converged": bool(cg_converged),
         "f_hat_full": f_hat_full,
         "beta_xs": beta_xs,
         "post_var_by_order": post_var_by_order,
@@ -327,8 +344,16 @@ def extract_vc_order_k_coefs(vc_res: Dict, order: int) -> Tuple[List[Tuple[int, 
     return tuples, coefs
 
 
-def cv_vcregression_r2(X: np.ndarray, y: np.ndarray, n_folds: int = 5, seed: int = 0) -> Dict:
-    """5-fold cross-validated OOF R^2 for exact vcregression."""
+def cv_vcregression_r2(
+    X: np.ndarray,
+    y: np.ndarray,
+    n_folds: int = 5,
+    seed: int = 0,
+    max_cg_iter: int = 1000,
+    cg_tol: float = 1e-6,
+    require_converged: bool = True,
+) -> Dict:
+    """5-fold cross-validated OOF R^2 for exact vcregression with explicit CG convergence checks."""
     N = len(y)
     rng = np.random.default_rng(seed)
     perm = rng.permutation(N)
@@ -338,15 +363,32 @@ def cv_vcregression_r2(X: np.ndarray, y: np.ndarray, n_folds: int = 5, seed: int
 
     idx_all = genotypes_to_bitmask(X)
     yhat_oof = np.empty(N, dtype=np.float64)
+    fold_cg_iters: List[int] = []
+    fold_rel_res: List[float] = []
+    all_conv = True
     for k in range(n_folds):
         tr, va = fold_id != k, fold_id == k
-        res_k = fit_vcregression(X[tr], y[tr], max_cg_iter=100, cg_tol=1e-5)
+        res_k = fit_vcregression(
+            X[tr], y[tr], max_cg_iter=max_cg_iter, cg_tol=cg_tol, require_converged=require_converged
+        )
         yhat_oof[va] = res_k["f_hat_full"][idx_all[va]]
+        fold_cg_iters.append(int(res_k["cg_iters"]))
+        fold_rel_res.append(float(res_k["cg_rel_res"]))
+        all_conv = all_conv and bool(res_k["cg_converged"])
 
     ss_tot = max(float(np.sum((y - y.mean()) ** 2)), 1e-12)
     r2 = float(1.0 - np.sum((y - yhat_oof) ** 2) / ss_tot)
     rmse = float(np.sqrt(np.mean((y - yhat_oof) ** 2)))
-    return {"oof_r2": r2, "oof_rmse": rmse, "yhat_oof": yhat_oof}
+    return {
+        "oof_r2": r2,
+        "oof_rmse": rmse,
+        "yhat_oof": yhat_oof,
+        "fold_cg_iters": fold_cg_iters,
+        "max_cg_iters": max(fold_cg_iters) if fold_cg_iters else 0,
+        "max_cg_rel_res": max(fold_rel_res) if fold_rel_res else 0.0,
+        "cg_tol": cg_tol,
+        "all_folds_converged": bool(all_conv),
+    }
 
 
 # =============================================================================
@@ -357,7 +399,10 @@ def fit_mochi_2state(
     Z: np.ndarray,
     y: np.ndarray,
     l2_reg: float = 1e-3,
-    max_iter: int = 300,
+    max_iter: int = 1500,
+    ftol: float = 1e-10,
+    gtol: float = 1e-6,
+    require_converged: bool = True,
 ) -> Dict:
     """Fit MoCHI 2-state Boltzmann Global Epistasis model: y = a + b * sigmoid(c + Z @ theta)."""
     N, P = Z.shape
@@ -386,7 +431,16 @@ def fit_mochi_2state(
         ds = dr * b * s * (1.0 - s)
         return loss, np.concatenate([[float(np.sum(dr)), float(np.sum(dr * s)), float(np.sum(ds))], Zc.T @ ds + l2_reg * th])
 
-    opt = minimize(loss_and_grad, x0, method="L-BFGS-B", jac=True, options={"maxiter": max_iter, "ftol": 1e-11})
+    opt = minimize(
+        loss_and_grad, x0, method="L-BFGS-B", jac=True,
+        options={"maxiter": max_iter, "maxfun": max(15000, 10 * max_iter), "ftol": ftol, "gtol": gtol},
+    )
+    converged = bool(opt.success and int(opt.nit) < max_iter)
+    if require_converged and not converged:
+        raise RuntimeError(
+            f"fit_mochi_2state L-BFGS-B did not converge: nit={opt.nit}/{max_iter}, "
+            f"status={opt.status}, msg={opt.message}"
+        )
     p_opt = opt.x
     a, b, c, th = float(p_opt[0]), float(p_opt[1]), float(p_opt[2]), p_opt[3:]
     if b < 0:
@@ -402,6 +456,9 @@ def fit_mochi_2state(
         "r2_in": float(1.0 - np.sum(r * r) / ss_tot),
         "l2_reg": l2_reg,
         "nit": int(opt.nit),
+        "max_iter": max_iter,
+        "converged": converged,
+        "status": int(opt.status),
     }
 
 
@@ -440,8 +497,12 @@ def cv_mochi_2state(
     l2_grid: Tuple[float, ...] = (1e-4, 1e-3, 1e-2),
     n_folds: int = 5,
     seed: int = 0,
+    max_iter: int = 1500,
+    ftol: float = 1e-10,
+    gtol: float = 1e-6,
+    require_converged: bool = True,
 ) -> Dict:
-    """5-fold CV-tuned MoCHI 2-state Boltzmann Global Epistasis."""
+    """5-fold CV-tuned MoCHI 2-state Boltzmann Global Epistasis with convergence telemetry."""
     N = len(y)
     rng = np.random.default_rng(seed)
     perm = rng.permutation(N)
@@ -449,24 +510,37 @@ def cv_mochi_2state(
     for k in range(n_folds):
         fold_id[perm[k::n_folds]] = k
 
-    best_l2, best_r2, best_oof = l2_grid[0], -1e9, None
+    best_l2, best_r2, best_oof, best_nits, best_conv = l2_grid[0], -1e9, None, [], True
     for l2 in l2_grid:
         yhat_oof = np.empty(N, dtype=np.float64)
+        nits_l2: List[int] = []
+        conv_l2 = True
         for k in range(n_folds):
             tr, va = fold_id != k, fold_id == k
-            mk = fit_mochi_2state(Z[tr], y[tr], l2_reg=l2, max_iter=200)
+            mk = fit_mochi_2state(
+                Z[tr], y[tr], l2_reg=l2, max_iter=max_iter, ftol=ftol, gtol=gtol,
+                require_converged=require_converged,
+            )
             yhat_oof[va] = predict_mochi_2state(mk, Z[va])
+            nits_l2.append(int(mk["nit"]))
+            conv_l2 = conv_l2 and bool(mk["converged"])
         ss_tot = max(float(np.sum((y - y.mean()) ** 2)), 1e-12)
         r2 = float(1.0 - np.sum((y - yhat_oof) ** 2) / ss_tot)
         if r2 > best_r2:
-            best_r2, best_l2, best_oof = r2, l2, yhat_oof
+            best_r2, best_l2, best_oof, best_nits, best_conv = r2, l2, yhat_oof, nits_l2, conv_l2
 
-    m_full = fit_mochi_2state(Z, y, l2_reg=best_l2, max_iter=300)
+    m_full = fit_mochi_2state(
+        Z, y, l2_reg=best_l2, max_iter=max_iter, ftol=ftol, gtol=gtol,
+        require_converged=require_converged,
+    )
     return {
         "best_l2": best_l2,
         "oof_r2": best_r2,
         "oof_rmse": float(np.sqrt(np.mean((y - best_oof) ** 2))),
         "yhat_oof": best_oof,
+        "fold_nits": best_nits,
+        "max_nit": max(best_nits + [int(m_full["nit"])]),
+        "all_folds_converged": bool(best_conv and m_full["converged"]),
         "model_full": m_full,
     }
 
@@ -476,7 +550,10 @@ def fit_mochi_3state_joint(
     y1: np.ndarray,
     y2: np.ndarray,
     l2_reg: float = 1e-3,
-    max_iter: int = 300,
+    max_iter: int = 3000,
+    ftol: float = 1e-10,
+    gtol: float = 1e-6,
+    require_converged: bool = True,
 ) -> Dict:
     """Fit Joint 2-Trait 3-State Thermodynamic MoCHI (shared folding dG_f + binding dG_b1, dG_b2)."""
     N, P = Z.shape
@@ -486,8 +563,8 @@ def fit_mochi_3state_joint(
     s1 = float(np.std(y1)) + 1e-8
     s2 = float(np.std(y2)) + 1e-8
 
-    m1 = fit_mochi_2state(Zc, y1, l2_reg=l2_reg, max_iter=120)
-    m2 = fit_mochi_2state(Zc, y2, l2_reg=l2_reg, max_iter=120)
+    m1 = fit_mochi_2state(Zc, y1, l2_reg=l2_reg, max_iter=500, require_converged=False)
+    m2 = fit_mochi_2state(Zc, y2, l2_reg=l2_reg, max_iter=500, require_converged=False)
     th_f0 = -0.5 * (m1["theta"] + m2["theta"])
     th_b10 = -m1["theta"] - 0.5 * th_f0
     th_b20 = -m2["theta"] - 0.5 * th_f0
@@ -529,7 +606,16 @@ def fit_mochi_3state_joint(
             Zc.T @ dgb2 + l2_reg * th_b2,
         ])
 
-    opt = minimize(loss_and_grad, x0, method="L-BFGS-B", jac=True, options={"maxiter": max_iter, "ftol": 1e-10})
+    opt = minimize(
+        loss_and_grad, x0, method="L-BFGS-B", jac=True,
+        options={"maxiter": max_iter, "maxfun": max(25000, 10 * max_iter), "ftol": ftol, "gtol": gtol},
+    )
+    converged = bool(opt.success and int(opt.nit) < max_iter)
+    if require_converged and not converged:
+        raise RuntimeError(
+            f"fit_mochi_3state_joint L-BFGS-B did not converge: nit={opt.nit}/{max_iter}, "
+            f"status={opt.status}, msg={opt.message}"
+        )
     p = opt.x
     a1, b1, a2, b2, cf, cb1, cb2 = p[:7]
     th_f, th_b1, th_b2 = p[7 : 7 + P], p[7 + P : 7 + 2 * P], p[7 + 2 * P : 7 + 3 * P]
@@ -546,6 +632,9 @@ def fit_mochi_3state_joint(
         "r2_1": float(1.0 - np.sum((y1 - yh1) ** 2) / ss_tot1),
         "r2_2": float(1.0 - np.sum((y2 - yh2) ** 2) / ss_tot2),
         "nit": int(opt.nit),
+        "max_iter": max_iter,
+        "converged": converged,
+        "status": int(opt.status),
     }
 
 
@@ -652,7 +741,7 @@ def verify_incumbent_exactness() -> Dict[str, float]:
     X_obs = bits[obs_idx]
     y_obs = rng.normal(0.0, 1.0, size=len(obs_idx))
 
-    vc_fit = fit_vcregression(X_obs, y_obs, max_cg_iter=400, cg_tol=1e-15)
+    vc_fit = fit_vcregression(X_obs, y_obs, max_cg_iter=400, cg_tol=1e-15, require_converged=False)
     lam_fit = np.asarray(vc_fit["lambdas"], dtype=np.float64)
     sig2 = vc_fit["sigma2_e"]
     f_fwht = vc_fit["f_hat_full"]

@@ -1,9 +1,9 @@
 # Unified SHA256 Checksum Lock (weft-scalefree)
-# Sealed vault hashes are inherited verbatim from legacy/{01,04,06} without re-opening sealed files.
-edfd97ca505fc8bcf8284ebb0e98142e45a46da7852cb2eec16b2c9621e1766c  splits/SPLIT_PROTOCOL.md
+# Sealed vault hashes are inherited verbatim from legacy/{01,04,06}; held-out files are hashed for SHA256 verification, never parsed (U-S3).
+3cb2f00a6133d436a4c72d69acf7c360d563629a29c2eaebbdbc630461569eba  splits/SPLIT_PROTOCOL.md
 8ffae2cf9214945abbea818431bbfeacff54b9b2e7ea65466ea58e87e99379bd  splits/SHA256SUMS_PROTDD.txt
-7b8b252fcc81e4d2a6a20f61d7abec4ea50c6fe3a7bdeccb51ca05da5b89e6cf  splits/VAL_DEV_PREREGISTRATION.md
-229d2228dff9b991a684227e04981464ffb7a5388afa1c68bd066649599721e5  splits/VAL_DEV_RUNNER_SHA256SUMS.txt
+81f26043350f7c3d730174db3486b5a408ce1e84159c0a30506c13117431a2b7  splits/VAL_DEV_PREREGISTRATION.md
+b921810f11a3da9e40892999d39446ffc6bf5905a56e966cb04a03f28795a1a9  splits/VAL_DEV_RUNNER_SHA256SUMS.txt
 d7e72bdd0606377440a222b6ff34937ae47fe00786da1cab37a42cb9816ded33  /home/oliver/code/weft-audit/splits/manifests/habitat3_harpe/harpe_dpr_cell_dev.tsv
 6f820cd5e06d8f956559afd87ec9ced68a20e76b2e9ca064f90caaa8e176d9d6  /home/oliver/code/weft-audit/splits/manifests/habitat3_harpe/harpe_dpr_cell_val_dev.tsv
 bae8c23c3631e6fd8b354e1b235bea1ed5d433df860b7cd580de7d999219962e  /home/oliver/code/weft-audit/splits/manifests/habitat3_harpe/harpe_dpr_cell_vault_final.tsv
@@ -12,6 +12,8 @@ bae8c23c3631e6fd8b354e1b235bea1ed5d433df860b7cd580de7d999219962e  /home/oliver/c
 c86059ef2d89179f04a604b5a730751c3f55fbb7e918c33593427245350f3984  /home/oliver/data/weft_shared/wong2018_loci/psi_9nt.txt
 166cabd18369f00dba5aa7a8b92cd4b7fe1c7c363650c6e82f95d80ccaa93894  /home/oliver/code/weft-hillclimb/scratch/04_weft_scalefree/arm1b/Psph_WGA_Dorado.bed.part
 d29a8266d2ff393761afd48fb8f4bf599374b4f5dd86e37a7a8836427d8385e4  /home/oliver/code/weft-hillclimb/scratch/04_weft_scalefree/arm1b/Psph.fna.gz
+53da97af8b9f7df79e725663a12096f526c2ea2c9e86512b245f2f95216fb530  /home/oliver/data/weft_shared/arm1b_val_dev/DC3000WGA_Dorado.bed
+7b1cdd4e8fd294265fd5239e1e1e149a762701cd43bd35a9687258385320400c  /home/oliver/data/weft_shared/arm1b_val_dev/DC3000.fna.gz
 765ba9ed3151288ed8a6777ef07b274f5802553e0650970dc7d39be431439975  /home/oliver/data/weft_shared/pcawg/cohorts/discovery/SBS2.tsv.gz
 cd05cd39e86c89f587c33a61ddb7ecaae7e59c4e1422265dff61d3a74c8f267e  /home/oliver/data/weft_shared/pcawg/cohorts/discovery/SBS13.tsv.gz
 3eba2bfd92456c62214ba23913b687740f3aaf5b4a6ce1d8ee1e754254dc2a1b  /home/oliver/data/weft_shared/pcawg/cohorts/null/SBS2_ctrl_null.tsv.gz

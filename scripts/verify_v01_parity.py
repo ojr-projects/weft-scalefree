@@ -11,6 +11,7 @@ Writes:
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import importlib.util
 import json
@@ -624,6 +625,9 @@ def test_sim_ho_and_incumbents_parity() -> dict:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Verify v0.1 parity and integrity.")
+    parser.add_argument("--check-only", action="store_true", help="Do not rewrite results/v01_parity_verification.json")
+    args = parser.parse_args()
     t0 = time.perf_counter()
     print("=== weft-scalefree v0.1 Automated Parity & Vault-Guard Verification ===")
     leg = test_legacy_immutability()
@@ -675,8 +679,9 @@ def main() -> None:
         "sim_ho_and_incumbents": sh,
     }
     out_path = RESULTS_DIR / "v01_parity_verification.json"
-    out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    print(f"\nALL PARITY CHECKS PASSED in {elapsed}s -> {out_path}")
+    if not args.check_only:
+        out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"\nALL PARITY CHECKS PASSED in {elapsed}s -> {out_path}{' (check-only)' if args.check_only else ''}")
 
 
 if __name__ == "__main__":

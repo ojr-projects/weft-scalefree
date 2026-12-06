@@ -36,6 +36,7 @@ import argparse
 import csv
 import gzip
 import json
+import os
 import sys
 import time
 from itertools import combinations
@@ -109,21 +110,92 @@ def _load_sha256_manifest(path: Path) -> Dict[str, str]:
     return out
 
 
-def _verify_val_dev_inputs() -> None:
-    """Verify SHA256 digests of VAL_DEV-readable inputs without opening any VAULT_FINAL file."""
+def _atomic_write_json(path: Path, payload: Dict) -> None:
+    tmp_path = path.with_name(f".{path.name}.tmp.{os.getpid()}")
+    data = json.dumps(payload, indent=2) + "\n"
+    fd = os.open(tmp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+    try:
+        os.write(fd, data.encode("utf-8"))
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    os.replace(tmp_path, path)
+
+
+def _resolve_arm1b_paths(
+    split: str,
+    bed_override: Optional[Path] = None,
+    fna_override: Optional[Path] = None,
+) -> Tuple[Path, Path, bool, str]:
+    paths = vg.get_data_paths()
+    if split == "dev":
+        arm1b_dir = paths["arm1b"]
+        if bed_override is not None:
+            bed_path = bed_override
+            partial_bed = bed_path.name.endswith(".part")
+        else:
+            bed_path = arm1b_dir / "Psph_WGA_Dorado.bed"
+            partial_bed = False
+            if not bed_path.exists():
+                bed_path = arm1b_dir / "Psph_WGA_Dorado.bed.part"
+                partial_bed = True
+        fna_path = fna_override if fna_override is not None else (arm1b_dir / "Psph.fna.gz")
+        return bed_path, fna_path, partial_bed, "NC_005773.3"
+
+    arm1b_val_dir = paths["arm1b_val_dev"]
+    bed_path = bed_override if bed_override is not None else (arm1b_val_dir / "DC3000WGA_Dorado.bed")
+    fna_path = fna_override if fna_override is not None else (arm1b_val_dir / "DC3000.fna.gz")
+    return bed_path, fna_path, False, "NC_004578.1"
+
+
+def _verify_val_dev_inputs(
+    bed_override: Optional[Path] = None,
+    fna_override: Optional[Path] = None,
+) -> Dict[str, str]:
+    """Verify SHA256/MD5 digests of VAL_DEV-readable inputs BEFORE lock creation, never opening VAULT_FINAL."""
     sums = _load_sha256_manifest(SPLITS_DIR / "SHA256SUMS")
     pro_sums = _load_sha256_manifest(SPLITS_DIR / "SHA256SUMS_PROTDD.txt")
-    # Check strictly non-vault-final files in splits/SHA256SUMS
+
+    paths = vg.get_data_paths()
+    arm1b_val_dir = paths["arm1b_val_dev"]
+    dc_bed_key = str(arm1b_val_dir / "DC3000WGA_Dorado.bed")
+    dc_fna_key = str(arm1b_val_dir / "DC3000.fna.gz")
+    if dc_bed_key not in sums or dc_fna_key not in sums:
+        raise vg.VaultIntegrityError(
+            "splits/SHA256SUMS missing pinned DC3000 VAL_DEV hashes; refusing to unseal VAL_DEV."
+        )
+
+    bed_path, fna_path, _, _ = _resolve_arm1b_paths("val_dev", bed_override=bed_override, fna_override=fna_override)
+    vg.assert_arm1b_allowed(str(bed_path), "val_dev")
+    vg.assert_arm1b_allowed(str(fna_path), "val_dev")
+    if not bed_path.exists() or not fna_path.exists():
+        raise FileNotFoundError(
+            f"Missing Arm-1B VAL_DEV files: bed={bed_path}, fna={fna_path}. "
+            f"VAL_DEV sources: bed={DC3000_BED_SOURCE_URL}, fna={DC3000_FNA_SOURCE_URL}"
+        )
+    bed_md5 = vg.md5_file(bed_path)
+    if bed_md5 != DC3000_BED_EXPECTED_MD5:
+        raise vg.VaultIntegrityError(
+            f"DC3000WGA_Dorado.bed MD5 mismatch: {bed_md5} != {DC3000_BED_EXPECTED_MD5}"
+        )
+
+    # Check strictly non-VAULT_FINAL files in splits/SHA256SUMS (never open VAULT_FINAL or harpe_dpr_cell_dev)
     required: Dict[str, str] = {}
     for k, v in sums.items():
         if "harpe_dpr_cell_vault_final.tsv" in k or "/validation/" in k or "harpe_dpr_cell_dev.tsv" in k:
             continue
-        required[k] = v
-    protdd_dir = vg.get_data_paths()["protdd_data"]
+        if bed_override is not None and k == dc_bed_key:
+            required[str(bed_path)] = v
+        elif fna_override is not None and k == dc_fna_key:
+            required[str(fna_path)] = v
+        else:
+            required[k] = v
+    protdd_dir = paths["protdd_data"]
     for fname in ("cr9114_merged.csv", "omicron_ace2.tsv", "pserm_p1_rep2_counts.csv", "pserm_p1/r2_Ag1_P.csv", "pserm_p1/r2_Ova_P.csv"):
         if fname in pro_sums:
             required[str(protdd_dir / fname)] = pro_sums[fname]
     vg.verify_runtime_hashes(required, base_dir=REPO_ROOT)
+    return {"dc3000_bed_md5": bed_md5, "dc3000_bed_sha256": sums[dc_bed_key], "dc3000_fna_sha256": sums[dc_fna_key]}
 
 
 # =============================================================================
@@ -137,24 +209,9 @@ def run_f1_arm1b(
     max_n: int = 20000,
 ) -> Dict:
     t0 = time.perf_counter()
-    arm1b_dir = vg.get_data_paths()["arm1b"]
-    if split == "dev":
-        if bed_override is not None:
-            bed_path = bed_override
-            partial_bed = bed_path.name.endswith(".part")
-        else:
-            bed_path = arm1b_dir / "Psph_WGA_Dorado.bed"
-            partial_bed = False
-            if not bed_path.exists():
-                bed_path = arm1b_dir / "Psph_WGA_Dorado.bed.part"
-                partial_bed = True
-        fna_path = fna_override if fna_override is not None else (arm1b_dir / "Psph.fna.gz")
-        target_contig = "NC_005773.3"
-    else:
-        bed_path = bed_override if bed_override is not None else (arm1b_dir / "DC3000WGA_Dorado.bed")
-        fna_path = fna_override if fna_override is not None else (arm1b_dir / "DC3000.fna.gz")
-        partial_bed = False
-        target_contig = "NC_004578.1"
+    bed_path, fna_path, partial_bed, target_contig = _resolve_arm1b_paths(
+        split, bed_override=bed_override, fna_override=fna_override
+    )
 
     vg.assert_arm1b_allowed(str(bed_path), split)
     vg.assert_arm1b_allowed(str(fna_path), split)
@@ -314,8 +371,8 @@ def _analyze_harpe_arm(
     for r in recs:
         r["dpr_pos"] = [p + 17 for p in r["triad"]]
         r["touches_junction_17_or_35"] = (0 in r["triad"]) or ((L - 1) in r["triad"])
-        min_c = min(float(r["t_chain_ij_k"]), float(r["t_chain_ik_j"]), float(r["t_chain_jk_i"]))
-        d1 = max(float(r["t_pair"]) - min_c, min_c - float(r["t_add"]))
+        chains = (float(r["t_chain_ij_k"]), float(r["t_chain_ik_j"]), float(r["t_chain_jk_i"]))
+        d1 = max(float(r["t_pair"]) - min(chains), max(chains) - float(r["t_add"]))
         max_hdiff = max(max_hdiff, d1)
         if d1 > 1e-8:
             n_hviol += 1
@@ -350,6 +407,7 @@ def _analyze_harpe_arm(
             "interior_scalefree_chain_ij_k_fwer_sig": int(sum(1 for r in int_recs if r["p_fwer_chain_ij_k"] <= 0.05)),
             "hierarchy_violations": int(n_hviol),
             "max_hierarchy_diff": float(max_hdiff),
+            "per_triad_records": recs,
         },
         "elapsed_sec": round(time.perf_counter() - t0, 2),
     }
@@ -449,7 +507,7 @@ def run_f2_harpe(split: str, max_n: int = 25000) -> Dict:
         "n_rep2_other_skipped": n_rep2_skipped,
         "all_rows_arm": res_full,
         "strict_score_gt_0_sensitivity_arm": res_pos,
-        "shuffled_null_order2": {"hits_fwer_005": shuf_hits, "min_p_envelope": round(shuf_min_p, 4)},
+        "shuffled_null_order2": {"hits_fwer_005": shuf_hits, "min_p_envelope": shuf_min_p},
         "endpoints": {"E2_1_pass": bool(e21_pass), "E2_2_pass": bool(e22_pass)},
         "family_pass": bool(e21_pass and e22_pass),
         "elapsed_sec": round(time.perf_counter() - t0, 2),
@@ -502,8 +560,8 @@ def run_f3_wong(split: str) -> Dict:
         n_r4 = int(sk["regime_counts"]["R4_irreducible_3way"])
         hv = 0
         for r in recs:
-            min_c = min(float(r["t_chain_ij_k"]), float(r["t_chain_ik_j"]), float(r["t_chain_jk_i"]))
-            if max(float(r["t_pair"]) - min_c, min_c - float(r["t_add"])) > 1e-8:
+            chains = (float(r["t_chain_ij_k"]), float(r["t_chain_ik_j"]), float(r["t_chain_jk_i"]))
+            if max(float(r["t_pair"]) - min(chains), max(chains) - float(r["t_add"])) > 1e-8:
                 hv += 1
         fl_counts.append(n_fl)
         sf_counts.append(n_sf)
@@ -625,8 +683,8 @@ def _analyze_apobec_split_cohort(name: str, path_gz: Path, split: str, seed: int
             "triplet": [p1, p2, p3],
             "hypothesis_provenance": "Track-03-informed" if (p1, p2, p3) == (2, 3, 4) else "Track-01-hairpin-register",
             "twosample_d3_y_g2": round(g2_d3, 2),
-            "p_d3_y_chi2_27": float(f"{float(chi2.sf(g2_d3, df=27)):.3e}"),
-            "p_d3_y_boot150": round(float(cal2s["p_d3_y"]), 4),
+            "p_d3_y_chi2_27": float(chi2.sf(g2_d3, df=27)),
+            "p_d3_y_boot150": float(cal2s["p_d3_y"]),
             "case_d3_g2": round(2.0 * n_case * float(ex_sec["d3"]), 2),
             "case_secant_iut_p": round(float(ex_sec["p_iut"]), 4),
             "secant_verdict": ex_sec["verdict"],
@@ -741,9 +799,12 @@ def _cross_tabulate_k3(
 
     fold_id = ws.make_cv_folds(N, n_folds=5, seed=seed + 44)
     mochi2_oof = np.empty(N, dtype=np.float64)
+    m2_nits, m2_conv = [], True
     for fk in range(5):
         tr, va = fold_id != fk, fold_id == fk
-        mk = ws.fit_mochi_2state(Z12[tr], y[tr], l2_reg=1e-4, max_iter=200)
+        mk = ws.fit_mochi_2state(Z12[tr], y[tr], l2_reg=1e-4, max_iter=1500, gtol=1e-6, require_converged=True)
+        m2_nits.append(int(mk["nit"]))
+        m2_conv = m2_conv and bool(mk["converged"])
         mochi2_oof[va] = ws.predict_mochi_2state(mk, Z12[va])
     r_m2 = y - mochi2_oof
     W3 = np.column_stack([Xs[:, i] * Xs[:, j] * Xs[:, k] for i, j, k in triads])
@@ -752,7 +813,7 @@ def _cross_tabulate_k3(
     z_m = np.abs(W3c.T @ rc_m) / np.sqrt(np.maximum(np.sum((W3c * rc_m[:, None]) ** 2, axis=0), 1e-12))
     p_mochi_k3 = np.minimum(1.0, 2.0 * norm.sf(z_m) * float(len(triads)))
 
-    vc_fit = ws.fit_vcregression(X, y, max_cg_iter=120, cg_tol=1e-5)
+    vc_fit = ws.fit_vcregression(X, y, max_cg_iter=1000, cg_tol=1e-6, require_converged=True)
     _, vc_k3 = ws.extract_vc_order_k_coefs(vc_fit, order=3)
     vc_ranks = np.empty(len(triads), dtype=np.int32)
     vc_ranks[np.argsort(-np.abs(vc_k3))] = np.arange(1, len(triads) + 1, dtype=np.int32)
@@ -767,12 +828,12 @@ def _cross_tabulate_k3(
         rec = {
             "triad_idx": [int(x) for x in tr],
             "sites": [site_names[x] for x in tr],
-            "t_2cube_raw": round(float(res_raw["t_obs"][idx]), 2),
-            "p_2cube_raw": round(float(p_raw[idx]), 4),
-            "t_2cube_dr": round(float(res_dr["t_obs"][idx]), 2),
-            "p_2cube_dr": round(float(p_dr[idx]), 4),
-            "sim_k3_p_fwer": round(float(p_sim[idx]), 4),
-            "mochi2_resid_k3_bonf_p": float(f"{p_mochi_k3[idx]:.2e}"),
+            "t_2cube_raw": float(res_raw["t_obs"][idx]),
+            "p_2cube_raw": float(p_raw[idx]),
+            "t_2cube_dr": float(res_dr["t_obs"][idx]),
+            "p_2cube_dr": float(p_dr[idx]),
+            "sim_k3_p_fwer": float(p_sim[idx]),
+            "mochi2_resid_k3_bonf_p": float(p_mochi_k3[idx]),
             "vc_k3_rank": int(vc_ranks[idx]),
         }
         triad_lookup[tr] = rec
@@ -787,9 +848,16 @@ def _cross_tabulate_k3(
         "certified_raw_count": int(np.sum(cert_raw)),
         "certified_dr_aipw_count": int(np.sum(cert_dr)),
         "min_active_cells": int(res_raw["min_active_cells"]),
-        "permuted_null_raw_min_p": round(float(res_perm["min_p_envelope"]), 4),
+        "permuted_null_raw_min_p": float(res_perm["min_p_envelope"]),
         "sim_k3_fwer_count": int(np.sum(sim_sig)),
         "mochi2_resid_k3_bonf_count": int(np.sum(m2_sig)),
+        "convergence_telemetry": {
+            "mochi2_fold_nits": m2_nits,
+            "mochi2_all_converged": m2_conv,
+            "vcregression_cg_iters": int(vc_fit["cg_iters"]),
+            "vcregression_cg_rel_res": float(vc_fit["cg_rel_res"]),
+            "vcregression_converged": bool(vc_fit["converged"]),
+        },
         "cross_tab": {
             "dr_cert_and_sim_k3": int(np.sum(cert_dr & sim_sig)),
             "dr_cert_only_beyond_sim_k3": int(np.sum(cert_dr & (~sim_sig))),
@@ -840,26 +908,37 @@ def run_f5_cr9114(split: str) -> Dict:
     def _r2(y, yh):
         return float(1.0 - np.sum((y - yh) ** 2) / max(float(np.sum((y - y.mean()) ** 2)), 1e-12))
 
-    m2_h3 = ws.cv_mochi_2state(Z12, h3, l2_grid=(0.0, 1e-4, 1e-3), n_folds=5, seed=21)
-    best_l2_sum, best_yh1, best_yh3 = 1e-4, None, None
+    m2_h3 = ws.cv_mochi_2state(Z12, h3, l2_grid=(0.0, 1e-4, 1e-3), n_folds=5, seed=21, max_iter=1500, require_converged=True)
+    best_l2_sum, best_yh1, best_yh3, best_m3_nits, best_m3_conv = 1e-4, None, None, [], False
     best_r2_sum = -1e9
-    for l2 in (0.0, 1e-4, 1e-3):
+    for l2 in (1e-5, 1e-4, 1e-3):
         yh1 = np.empty(N, dtype=np.float64)
         yh3 = np.empty(N, dtype=np.float64)
+        nits_l2 = []
+        conv_l2 = True
         for fk in range(5):
             tr, va = fold_id != fk, fold_id == fk
-            mk = ws.fit_mochi_3state_joint(Z12[tr], h1[tr], h3[tr], l2_reg=l2, max_iter=180)
+            mk = ws.fit_mochi_3state_joint(Z12[tr], h1[tr], h3[tr], l2_reg=l2, max_iter=4000, require_converged=True)
+            nits_l2.append(int(mk["nit"]))
+            conv_l2 = conv_l2 and bool(mk["converged"])
             yh1[va], yh3[va] = ws.predict_mochi_3state_joint(mk, Z12[va])
         sr2 = _r2(h1, yh1) + _r2(h3, yh3)
         if sr2 > best_r2_sum:
-            best_r2_sum, best_l2_sum, best_yh1, best_yh3 = sr2, l2, yh1, yh3
+            best_r2_sum, best_l2_sum, best_yh1, best_yh3, best_m3_nits, best_m3_conv = sr2, l2, yh1, yh3, nits_l2, conv_l2
 
-    vc_h3 = ws.cv_vcregression_r2(X, h3, n_folds=5, seed=21)
+    vc_h3 = ws.cv_vcregression_r2(X, h3, n_folds=5, seed=21, max_cg_iter=1000, cg_tol=1e-6, require_converged=True)
     sim2_h3 = ws.fit_oof_generic_sim(Z12, h3, n_folds=5, ridge_init=5.0, seed=21, use_irls=False)
     sim3_h3 = ws.fit_oof_adaptive_k3_sim(X, h3, Z12, Z3, n_folds=5, active_thresh=0.015, seed=21)
+    diff_h3_k2_vs_m2 = ws.paired_fold_r2_diff(h3, sim2_h3["yhat_oof"], m2_h3["yhat_oof"], fold_id)
     diff_h3_k2 = ws.paired_fold_r2_diff(h3, sim2_h3["yhat_oof"], best_yh3, fold_id)
     diff_h3_k3_vc = ws.paired_fold_r2_diff(h3, sim3_h3["yhat_oof"], vc_h3["yhat_oof"], fold_id)
-    print(f"  [F5a CR9114 {split} H3 OOF] dR2={diff_h3_k2['pooled_delta_r2']:+.5f}, z={diff_h3_k2['per_obs_paired_se_test']['z_stat']}", flush=True)
+    diff_h3_k3_m3 = ws.paired_fold_r2_diff(h3, sim3_h3["yhat_oof"], best_yh3, fold_id)
+    print(
+        f"  [F5a CR9114 {split} H3 OOF] dR2(SIMk2-M2)={diff_h3_k2_vs_m2['pooled_delta_r2']:+.5f} "
+        f"(z={diff_h3_k2_vs_m2['per_obs_paired_se_test']['z_stat']}), "
+        f"dR2(SIMk3-VC)={diff_h3_k3_vc['pooled_delta_r2']:+.5f}",
+        flush=True,
+    )
 
     proj_bin = Binary3WayConjointProjector()
     sites = [f"VH{p}" for p in CR9114_VH_POS]
@@ -868,11 +947,23 @@ def run_f5_cr9114(split: str) -> Dict:
     h1_froz = c_h1.pop("_frozen_h1_record")
     c_h3.pop("_frozen_h1_record", None)
 
+    all_inc_conv = (
+        bool(m2_h3["all_folds_converged"])
+        and bool(best_m3_conv)
+        and bool(vc_h3["all_folds_converged"])
+        and bool(c_h1["convergence_telemetry"]["mochi2_all_converged"])
+        and bool(c_h1["convergence_telemetry"]["vcregression_converged"])
+        and bool(c_h3["convergence_telemetry"]["mochi2_all_converged"])
+        and bool(c_h3["convergence_telemetry"]["vcregression_converged"])
+    )
     e51 = (
-        diff_h3_k2["pooled_delta_r2"] >= 0.003
-        and diff_h3_k2["n_folds_positive"] == 5
-        and diff_h3_k2["per_obs_paired_se_test"]["z_stat"] >= 5.0
+        all_inc_conv
+        and diff_h3_k2_vs_m2["pooled_delta_r2"] >= 0.003
+        and diff_h3_k2_vs_m2["n_folds_positive"] == 5
+        and diff_h3_k2_vs_m2["per_obs_paired_se_test"]["z_stat"] >= 5.0
         and diff_h3_k3_vc["pooled_delta_r2"] >= 0.010
+        and diff_h3_k3_vc["n_folds_positive"] == 5
+        and diff_h3_k3_vc["per_obs_paired_se_test"]["z_stat"] >= 5.0
     )
     e52 = (
         c_h1["permuted_null_raw_min_p"] > 0.05
@@ -880,7 +971,9 @@ def run_f5_cr9114(split: str) -> Dict:
         and (h1_froz is not None and h1_froz["p_2cube_dr"] <= 0.05)
     )
     print(
-        f"  [F5 CR9114 {split} N={N:,}] H3 dR2={diff_h3_k2['pooled_delta_r2']:+.5f} (z={diff_h3_k2['per_obs_paired_se_test']['z_stat']}), "
+        f"  [F5 CR9114 {split} N={N:,}] H3 dR2(SIMk2-M2)={diff_h3_k2_vs_m2['pooled_delta_r2']:+.5f} "
+        f"(z={diff_h3_k2_vs_m2['per_obs_paired_se_test']['z_stat']}), "
+        f"dR2(SIMk3-VC)={diff_h3_k3_vc['pooled_delta_r2']:+.5f}, "
         f"H1 frozen [5,8,9] p_dr={h1_froz['p_2cube_dr'] if h1_froz else None}, E5=({e51},{e52})",
         flush=True,
     )
@@ -888,18 +981,36 @@ def run_f5_cr9114(split: str) -> Dict:
         "N": N,
         "n_other_skipped": n_skip,
         "H3_oof_r2": {
-            "mochi_2state_k2": round(m2_h3["oof_r2"], 5),
-            "mochi_3state_joint_k2": round(_r2(h3, best_yh3), 5),
+            "mochi_2state_k2": float(m2_h3["oof_r2"]),
+            "mochi_2state_best_l2": m2_h3["best_l2"],
+            "mochi_3state_joint_k2": float(_r2(h3, best_yh3)),
             "mochi_3state_joint_l2": best_l2_sum,
-            "vcregression_full": round(vc_h3["oof_r2"], 5),
-            "weft_sim_k2_136col": round(_r2(h3, sim2_h3["yhat_oof"]), 5),
-            "weft_sim_adaptive_k3": round(_r2(h3, sim3_h3["yhat_oof"]), 5),
+            "vcregression_full": float(vc_h3["oof_r2"]),
+            "weft_sim_k2_136col": float(_r2(h3, sim2_h3["yhat_oof"])),
+            "weft_sim_adaptive_k3": float(_r2(h3, sim3_h3["yhat_oof"])),
+            "sim_k2_minus_mochi2_k2_single_trait": diff_h3_k2_vs_m2,
             "sim_k2_minus_mochi3_k2_matched_order": diff_h3_k2,
             "sim_k3_minus_vc": diff_h3_k3_vc,
+            "sim_k3_minus_mochi3_k2": diff_h3_k3_m3,
+            "mochi_2state_convergence": {
+                "fold_nits": m2_h3["fold_nits"],
+                "all_folds_converged": bool(m2_h3["all_folds_converged"]),
+            },
+            "mochi_3state_convergence": {
+                "fold_nits": best_m3_nits,
+                "all_folds_converged": bool(best_m3_conv),
+            },
+            "vcregression_convergence": {
+                "fold_cg_iters": vc_h3["fold_cg_iters"],
+                "max_cg_rel_res": vc_h3["max_cg_rel_res"],
+                "all_folds_converged": bool(vc_h3["all_folds_converged"]),
+            },
         },
         "cv_overlap_caveat_T06_S61c": (
             "Standard 5-fold CV paired fold deltas share 60% training overlap across folds; "
-            "supported alongside per-observation disjoint OOF paired SE test."
+            "supported alongside per-observation disjoint OOF paired SE test. "
+            "Note (U-S2): converged 2-trait MoCHI-3S Joint k2 (415 params) ties single-trait WEFT-SIM k2 (~159 params); "
+            "E5.1 tests single-trait SIM-k2 vs converged MoCHI-2S k2 and adaptive SIM-k3 vs converged vcregression."
         ),
         "binary_2cube_H1": c_h1,
         "binary_2cube_H3": c_h3,
@@ -938,7 +1049,12 @@ def run_f6_omicron_ace2(split: str) -> Dict:
     proj_bin = Binary3WayConjointProjector()
     res = _cross_tabulate_k3(X, y, OMICRON_MUTS, proj_bin, seed=31501, n_boot_acm=1000)
     res.pop("_frozen_h1_record", None)
-    e6 = (res["permuted_null_raw_min_p"] > 0.05) and (res["min_active_cells"] == 8)
+    e6 = (
+        bool(res["convergence_telemetry"]["mochi2_all_converged"])
+        and bool(res["convergence_telemetry"]["vcregression_converged"])
+        and (res["permuted_null_raw_min_p"] > 0.05)
+        and (res["min_active_cells"] == 8)
+    )
     print(
         f"  [F6 Omicron ACE2 {split} N={len(X):,}] ACM2^3(raw/DR)={res['certified_raw_count']}/{res['certified_dr_aipw_count']}, "
         f"perm_min_p={res['permuted_null_raw_min_p']}, E6={e6}",
@@ -1145,16 +1261,16 @@ def run_f7_pserm(split: str, n_splits: int = 20) -> Dict:
     def _agg(k: str) -> Dict:
         arr = np.array([r[k] for r in recs], dtype=np.float64)
         return {
-            "mean": round(float(np.mean(arr)), 5),
-            "sd_across_splits": round(float(np.std(arr, ddof=1)), 5),
+            "mean": float(np.mean(arr)),
+            "sd_across_splits": float(np.std(arr, ddof=1)),
             "n_pos": int(np.sum(arr > 0)),
             "n_splits": len(arr),
         }
 
     null_s, h28_s, hp_s, f28_s = _agg("dll_null_add_proj"), _agg("dll_harm28"), _agg("dll_harm_perp"), _agg("dll_full28")
-    med_se = round(float(np.median([r["variant_se"] for r in recs])), 5)
-    med_z = round(float(np.median([r["variant_z"] for r in recs])), 2)
-    med_mde = round(float(np.median([r["variant_mde80"] for r in recs])), 5)
+    med_se = float(np.median([r["variant_se"] for r in recs]))
+    med_z = float(np.median([r["variant_z"] for r in recs]))
+    med_mde = float(np.median([r["variant_mde80"] for r in recs]))
     e7 = (
         abs(null_s["mean"]) < 0.002
         and h28_s["mean"] >= 0.006
@@ -1164,12 +1280,16 @@ def run_f7_pserm(split: str, n_splits: int = 20) -> Dict:
     )
     print(
         f"  [F7 PSERM {split} N={len(X2):,}] null={null_s['mean']:+.5f}, Harm28={h28_s['mean']:+.5f} "
-        f"({h28_s['n_pos']}/{n_splits}+, z={med_z}), HarmPerp={hp_s['mean']:+.5f}, E7={e7}",
+        f"({h28_s['n_pos']}/{n_splits}+, z={med_z:.2f}), HarmPerp={hp_s['mean']:+.5f}, E7={e7}",
         flush=True,
     )
     return {
         "n_r2_variants_min_tot_10": int(len(X2)),
         "n_other_skipped": int(skip1 + skip2),
+        "rep2_only_disclosure": (
+            "Evaluated strictly on Emibetuzumab PSERM Rep 2 (Ag1_P vs Ova_P, min_tot >= 10); "
+            "Rep 1 contains severe clonal jackpot outliers (T06-S35) and is excluded by protocol."
+        ),
         "null_add_proj_minus_add": null_s,
         "harm28_minus_add": h28_s,
         "harm_perp_minus_add": hp_s,
@@ -1194,11 +1314,15 @@ def main() -> None:
     args = parser.parse_args()
 
     t0 = time.perf_counter()
+    thread_env = {k: os.environ.get(k) for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")}
     if args.split == "dev":
         vg.assert_sandbox_dev_only(REPO_ROOT)
+        vg.assert_no_data_env_overrides()
+        cache_info = ws.verify_compiled_cache_integrity(force_rebuild=False)
         out_path = RESULTS_DIR / "v03_val_dev_dryrun.json"
         lock_path_str: Optional[str] = None
         prov = vg.collect_git_provenance(REPO_ROOT)
+        val_input_hashes: Optional[Dict[str, str]] = None
     else:
         if not args.confirm_audit1_go:
             raise vg.VaultSealError(
@@ -1207,6 +1331,13 @@ def main() -> None:
         out_path = RESULTS_DIR / "val_dev_confirmatory.json"
         if out_path.exists():
             raise FileExistsError(f"ONE-SHOT REFUSED: {out_path} already exists; refusing to overwrite.")
+
+        # All pre-lock integrity checks run BEFORE creating splits/VAL_DEV_OPENED.lock (`U-S1`, `U-S11`)
+        vg.assert_no_data_env_overrides()
+        val_input_hashes = _verify_val_dev_inputs(
+            bed_override=args.arm1b_val_dev_bed, fna_override=args.arm1b_val_dev_fna
+        )
+        cache_info = ws.verify_compiled_cache_integrity(force_rebuild=True)
 
         expected_hashes = _load_sha256_manifest(SPLITS_DIR / "VAL_DEV_RUNNER_SHA256SUMS.txt")
         import_paths = sorted((SRC_DIR / "weft_scalefree").glob("*.py"))
@@ -1221,27 +1352,43 @@ def main() -> None:
             repo_root=REPO_ROOT,
         )
         lock_path_str = str(lock_path.relative_to(REPO_ROOT))
-        _verify_val_dev_inputs()
         prov = vg.collect_git_provenance(REPO_ROOT)
 
-    print(f"=== Unified Confirmatory Runner (--split {args.split}) ===", flush=True)
-    f1 = run_f1_arm1b(args.split, bed_override=args.arm1b_val_dev_bed, fna_override=args.arm1b_val_dev_fna)
-    f2 = run_f2_harpe(args.split, max_n=25000)
-    f3 = run_f3_wong(args.split)
-    f4 = run_f4_apobec(args.split)
-    f5 = run_f5_cr9114(args.split)
-    f6 = run_f6_omicron_ace2(args.split)
-    f7 = run_f7_pserm(args.split, n_splits=20)
+    partial_path = out_path.with_name(out_path.stem + ".partial.json")
+    families: Dict[str, Dict] = {}
 
-    families = {
-        "F1_arm1b": f1,
-        "F2_harpe": f2,
-        "F3_wong": f3,
-        "F4_apobec3a": f4,
-        "F5_cr9114": f5,
-        "F6_omicron_ace2": f6,
-        "F7_pserm": f7,
-    }
+    def _checkpoint(key: str, res: Dict) -> None:
+        families[key] = res
+        _atomic_write_json(
+            partial_path,
+            {
+                "version": "v0.3_confirmatory_runner_partial",
+                "split": args.split,
+                "val_dev_lock_path": lock_path_str,
+                "completed_families": list(families.keys()),
+                "provenance": {**prov, "thread_env": thread_env},
+                "families": families,
+            },
+        )
+
+    print(f"=== Unified Confirmatory Runner (--split {args.split}) ===", flush=True)
+    _checkpoint("F1_arm1b", run_f1_arm1b(args.split, bed_override=args.arm1b_val_dev_bed, fna_override=args.arm1b_val_dev_fna))
+    _checkpoint("F2_harpe", run_f2_harpe(args.split, max_n=25000))
+    _checkpoint("F3_wong", run_f3_wong(args.split))
+    _checkpoint("F4_apobec3a", run_f4_apobec(args.split))
+    _checkpoint("F5_cr9114", run_f5_cr9114(args.split))
+    _checkpoint("F6_omicron_ace2", run_f6_omicron_ace2(args.split))
+    _checkpoint("F7_pserm", run_f7_pserm(args.split, n_splits=20))
+
+    f1, f2, f3, f4, f5, f6, f7 = (
+        families["F1_arm1b"],
+        families["F2_harpe"],
+        families["F3_wong"],
+        families["F4_apobec3a"],
+        families["F5_cr9114"],
+        families["F6_omicron_ace2"],
+        families["F7_pserm"],
+    )
     all_primary_pass = all(bool(fam["family_pass"]) for fam in families.values())
     elapsed = round(time.perf_counter() - t0, 2)
 
@@ -1254,16 +1401,17 @@ def main() -> None:
         "f2_rep": f"{f2['all_rows_arm']['frozen_dev_7_interior_replicated']}/7",
         "f3_r4": sum(x["regime_counts"]["R4_irreducible_3way"] for x in f3["loci"].values()),
         "f4_core": f"{f4['SBS2']['n_core4_surviving']}/4 & {f4['SBS13']['n_core4_surviving']}/4",
-        "f5_dr2": f"{f5['H3_oof_r2']['sim_k2_minus_mochi3_k2_matched_order']['pooled_delta_r2']:+.5f}",
-        "f6_p": f6["Omicron_ACE2"]["permuted_null_raw_min_p"],
+        "f5_dr2": f"{f5['H3_oof_r2']['sim_k2_minus_mochi2_k2_single_trait']['pooled_delta_r2']:+.5f}",
+        "f5_vc": f"{f5['H3_oof_r2']['sim_k3_minus_vc']['pooled_delta_r2']:+.5f}",
+        "f6_p": round(float(f6["Omicron_ACE2"]["permuted_null_raw_min_p"]), 4),
         "f7_h28": f"{f7['harm28_minus_add']['mean']:+.5f}",
         "elapsed": elapsed,
     }
     scope_note = ws.build_dynamic_scope_note(
         "Unified {split} confirmatory summary ({n_pass}/{n_tot} families PASS; VAULT_FINAL 100% SEALED): "
         "F1 Arm-1B ANOVA->ACM={f1}; F2 HARPE interior7 rep={f2_rep}; F3 Wong total R4={f3_r4}; "
-        "F4 APOBEC core4={f4_core}; F5 CR9114 H3 dR2={f5_dr2}; F6 Omicron perm_min_p={f6_p}; "
-        "F7 PSERM Harm28 dLL={f7_h28}; elapsed={elapsed}s.",
+        "F4 APOBEC core4={f4_core}; F5 CR9114 H3 dR2(SIMk2-M2)={f5_dr2}, dR2(SIMk3-VC)={f5_vc}; "
+        "F6 Omicron perm_min_p={f6_p}; F7 PSERM Harm28 dLL={f7_h28}; elapsed={elapsed}s.",
         note_metrics,
     )
     fairness_note = ws.build_dynamic_fairness_note({
@@ -1284,6 +1432,9 @@ def main() -> None:
         "fairness_note": fairness_note,
         "provenance": {
             **prov,
+            "thread_env": thread_env,
+            "compiled_cache_integrity": cache_info,
+            "val_dev_input_hashes": val_input_hashes,
             "runner_sha256": vg.sha256_file(Path(__file__)),
             "import_sha256": {
                 str(p.relative_to(REPO_ROOT)).replace("\\", "/"): vg.sha256_file(p)
@@ -1292,7 +1443,9 @@ def main() -> None:
         },
         "families": families,
     }
-    out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    _atomic_write_json(out_path, payload)
+    if partial_path.exists():
+        partial_path.unlink()
     print(
         f"\nConfirmatory runner (--split {args.split}) DONE in {elapsed}s | all_primary_pass={all_primary_pass} -> {out_path}",
         flush=True,

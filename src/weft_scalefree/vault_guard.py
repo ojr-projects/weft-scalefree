@@ -57,6 +57,12 @@ def get_data_paths() -> Dict[str, Path]:
             "/home/oliver/code/weft-hillclimb/scratch/04_weft_scalefree/arm1b",
         )
     )
+    arm1b_val_dev = Path(
+        os.environ.get(
+            "WEFT_ARM1B_VAL_DEV_DATA",
+            str(shared / "arm1b_val_dev"),
+        )
+    )
     harpe_raw = Path(
         os.environ.get(
             "WEFT_HARPE_DATA",
@@ -77,9 +83,29 @@ def get_data_paths() -> Dict[str, Path]:
         "pcawg_validation": shared / "pcawg" / "cohorts" / "validation",
         "protdd_data": protdd,
         "arm1b": arm1b,
+        "arm1b_val_dev": arm1b_val_dev,
         "harpe_raw": harpe_raw,
         "harpe_manifests": harpe_manifests,
     }
+
+
+DATA_OVERRIDE_ENV_VARS = (
+    "WEFT_SHARED_DATA",
+    "WEFT_PROTDD_DATA",
+    "WEFT_ARM1B_DATA",
+    "WEFT_ARM1B_VAL_DEV_DATA",
+    "WEFT_HARPE_DATA",
+    "WEFT_HARPE_MANIFEST_DIR",
+)
+
+
+def assert_no_data_env_overrides() -> None:
+    """Refuse WEFT_* path override env vars during locked confirmatory VAL_DEV/VAULT_FINAL runs (U-S11)."""
+    present = {k: os.environ[k] for k in DATA_OVERRIDE_ENV_VARS if k in os.environ and os.environ[k].strip()}
+    if present:
+        raise VaultIntegrityError(
+            f"CONFIRMATORY ENV GUARD: Data path env overrides must be unset during vault runs: {sorted(present)}"
+        )
 
 
 # =============================================================================
@@ -300,6 +326,7 @@ def acquire_vault_unseal_lock(
         "runner_path": _rel_key(runner_p),
         "runner_sha256": computed_hashes[_rel_key(runner_p)],
         "import_sha256": computed_hashes,
+        "thread_env": {k: os.environ.get(k) for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")},
         "pid": os.getpid(),
         "hostname": socket.gethostname(),
     }
@@ -574,6 +601,7 @@ __all__ = [
     "ARM1B_VAL_DEV_TOKENS",
     "ARM1B_VAULT_FINAL_TOKENS",
     "CR9114_SALT",
+    "DATA_OVERRIDE_ENV_VARS",
     "EMI_CDR8_IDX0",
     "EMI_SALT",
     "EMI_WT_VH",
@@ -590,6 +618,7 @@ __all__ = [
     "WONG_SALT_04",
     "acquire_vault_unseal_lock",
     "assert_arm1b_allowed",
+    "assert_no_data_env_overrides",
     "assert_sandbox_dev_only",
     "collect_git_provenance",
     "cr9114_bucket",

@@ -355,32 +355,39 @@ def run_cr9114_oof_unified_dev() -> Dict:
     def _r2(y, yh):
         return float(1.0 - np.sum((y - yh) ** 2) / max(float(np.sum((y - y.mean()) ** 2)), 1e-12))
 
-    # Tuned MoCHI-2S (k=2, 136 cols), MoCHI-3S Joint (k=2), vcregression, and WEFT-SIM (k=1,2,adaptive k=3)
-    m2_h1 = ws.cv_mochi_2state(Z12, h1, l2_grid=(0.0, 1e-4, 1e-3), n_folds=5, seed=21)
-    m2_h3 = ws.cv_mochi_2state(Z12, h3, l2_grid=(0.0, 1e-4, 1e-3), n_folds=5, seed=21)
+    # Tuned converged MoCHI-2S (k=2, 136 cols), MoCHI-3S Joint (k=2), vcregression, and WEFT-SIM (k=1,2,adaptive k=3)
+    m2_h1 = ws.cv_mochi_2state(Z12, h1, l2_grid=(0.0, 1e-4, 1e-3), n_folds=5, seed=21, max_iter=1500, require_converged=True)
+    m2_h3 = ws.cv_mochi_2state(Z12, h3, l2_grid=(0.0, 1e-4, 1e-3), n_folds=5, seed=21, max_iter=1500, require_converged=True)
 
-    best_l2_sum, best_yh1, best_yh2 = 1e-4, None, None
+    best_l2_sum, best_yh1, best_yh2, best_m3_nits, best_m3_conv = 1e-4, None, None, [], False
     best_r2_sum = -1e9
-    for l2 in (0.0, 1e-4, 1e-3):
+    for l2 in (1e-5, 1e-4, 1e-3):
         yh1 = np.empty(N, dtype=np.float64)
         yh2 = np.empty(N, dtype=np.float64)
+        nits_l2 = []
+        conv_l2 = True
         for fk in range(5):
             tr, va = fold_id != fk, fold_id == fk
-            mk = ws.fit_mochi_3state_joint(Z12[tr], h1[tr], h3[tr], l2_reg=l2, max_iter=180)
+            mk = ws.fit_mochi_3state_joint(Z12[tr], h1[tr], h3[tr], l2_reg=l2, max_iter=4000, require_converged=True)
+            nits_l2.append(int(mk["nit"]))
+            conv_l2 = conv_l2 and bool(mk["converged"])
             yh1[va], yh2[va] = ws.predict_mochi_3state_joint(mk, Z12[va])
         s_r2 = _r2(h1, yh1) + _r2(h3, yh2)
         if s_r2 > best_r2_sum:
-            best_r2_sum, best_l2_sum, best_yh1, best_yh2 = s_r2, l2, yh1, yh2
+            best_r2_sum, best_l2_sum, best_yh1, best_yh2, best_m3_nits, best_m3_conv = s_r2, l2, yh1, yh2, nits_l2, conv_l2
 
-    vc_h1 = ws.cv_vcregression_r2(X, h1, n_folds=5, seed=21)
-    vc_h3 = ws.cv_vcregression_r2(X, h3, n_folds=5, seed=21)
+    vc_h1 = ws.cv_vcregression_r2(X, h1, n_folds=5, seed=21, max_cg_iter=1000, cg_tol=1e-6, require_converged=True)
+    vc_h3 = ws.cv_vcregression_r2(X, h3, n_folds=5, seed=21, max_cg_iter=1000, cg_tol=1e-6, require_converged=True)
 
-    sim1_h3 = ws.fit_oof_generic_sim(Xs, h3, n_folds=5, ridge_init=1.0, seed=21, use_irls=False)
-    sim2_h1 = ws.fit_oof_generic_sim(Z12, h1, n_folds=5, ridge_init=5.0, seed=21, use_irls=False)
-    sim2_h3 = ws.fit_oof_generic_sim(Z12, h3, n_folds=5, ridge_init=5.0, seed=21, use_irls=False)
+    sim1_h3 = ws.fit_oof_generic_sim(Xs, h3, n_folds=5, ridge_init=1.0, max_iter=30, seed=21, use_irls=False)
+    sim2_h1 = ws.fit_oof_generic_sim(Z12, h1, n_folds=5, ridge_init=5.0, max_iter=30, seed=21, use_irls=False)
+    sim2_h3 = ws.fit_oof_generic_sim(Z12, h3, n_folds=5, ridge_init=5.0, max_iter=30, seed=21, use_irls=False)
     sim3_h3 = ws.fit_oof_adaptive_k3_sim(X, h3, Z12, Z3, n_folds=5, active_thresh=0.015, seed=21)
 
+    diff_h3_k2_vs_m2 = ws.paired_fold_r2_diff(h3, sim2_h3["yhat_oof"], m2_h3["yhat_oof"], fold_id)
     diff_h3_k2 = ws.paired_fold_r2_diff(h3, sim2_h3["yhat_oof"], best_yh2, fold_id)
+    diff_h3_k3_vs_vc = ws.paired_fold_r2_diff(h3, sim3_h3["yhat_oof"], vc_h3["yhat_oof"], fold_id)
+    diff_h3_k3_vs_m3 = ws.paired_fold_r2_diff(h3, sim3_h3["yhat_oof"], best_yh2, fold_id)
     diff_h1_k2 = ws.paired_fold_r2_diff(h1, sim2_h1["yhat_oof"], best_yh1, fold_id)
 
     out = {
@@ -396,25 +403,40 @@ def run_cr9114_oof_unified_dev() -> Dict:
         "H3": {
             "frac_dead_floor_88pct_check": round(float(np.mean(h3 <= float(np.min(h3)) + 1e-4)), 4),
             "mochi_2state_k2": round(m2_h3["oof_r2"], 5),
+            "mochi_2state_best_l2": m2_h3["best_l2"],
             "mochi_3state_joint_k2": round(_r2(h3, best_yh2), 5),
             "mochi_3state_joint_l2": best_l2_sum,
             "vcregression_full": round(vc_h3["oof_r2"], 5),
             "weft_sim_k1": round(_r2(h3, sim1_h3["yhat_oof"]), 5),
             "weft_sim_k2_136col": round(_r2(h3, sim2_h3["yhat_oof"]), 5),
             "weft_sim_adaptive_k3": round(_r2(h3, sim3_h3["yhat_oof"]), 5),
+            "sim_k2_minus_mochi2_k2_single_trait": diff_h3_k2_vs_m2,
             "sim_k2_minus_mochi3_k2_matched_order": diff_h3_k2,
+            "sim_k3_minus_vc": diff_h3_k3_vs_vc,
+            "sim_k3_minus_mochi3_k2": diff_h3_k3_vs_m3,
+            "mochi_2state_convergence": {"fold_nits": m2_h3["fold_nits"], "all_folds_converged": m2_h3["all_folds_converged"]},
+            "mochi_3state_convergence": {"fold_nits": best_m3_nits, "all_folds_converged": best_m3_conv},
+            "vcregression_convergence": {
+                "fold_cg_iters": vc_h3["fold_cg_iters"],
+                "max_cg_rel_res": vc_h3["max_cg_rel_res"],
+                "all_folds_converged": vc_h3["all_folds_converged"],
+            },
         },
         "cv_overlap_caveat_T06_S61c": (
             "Standard 5-fold CV paired fold deltas share 60% training overlap across folds so fold SE "
             "anti-conservatively understates variance vs nested/independent splits; supported alongside "
-            f"{diff_h3_k2['n_folds_positive']}/5 positive folds on H3 and per_obs_paired_se_test."
+            f"{diff_h3_k2_vs_m2['n_folds_positive']}/5 positive folds on H3 and per_obs_paired_se_test. "
+            "Note (U-S2): converged 2-trait MoCHI-3S Joint k2 (415 params, 1021-1203 iters) ties single-trait "
+            "WEFT-SIM k2 (~159 params), whereas single-trait matched-order SIM-k2 clearly beats converged MoCHI-2S k2 "
+            "and SIM-k3 clearly beats converged vcregression."
         ),
         "elapsed_sec": round(time.perf_counter() - t0, 2),
     }
     print(
-        f"  [CR9114 OOF R^2 DEV] H3: MoCHI-3S={out['H3']['mochi_3state_joint_k2']:.5f}, "
-        f"VC={out['H3']['vcregression_full']:.5f}, SIM-k2={out['H3']['weft_sim_k2_136col']:.5f} "
-        f"(dR2={diff_h3_k2['pooled_delta_r2']:+.5f}, {diff_h3_k2['n_folds_positive']}/5+)",
+        f"  [CR9114 OOF R^2 DEV] H3: MoCHI-2S={out['H3']['mochi_2state_k2']:.5f}, "
+        f"MoCHI-3S={out['H3']['mochi_3state_joint_k2']:.5f}, VC={out['H3']['vcregression_full']:.5f}, "
+        f"SIM-k2={out['H3']['weft_sim_k2_136col']:.5f}, SIM-k3={out['H3']['weft_sim_adaptive_k3']:.5f} "
+        f"(dR2_vs_M2={diff_h3_k2_vs_m2['pooled_delta_r2']:+.5f}, dR2_k3_vs_VC={diff_h3_k3_vs_vc['pooled_delta_r2']:+.5f})",
         flush=True,
     )
     return out
@@ -827,8 +849,10 @@ def main() -> None:
             f"{apobec['real_genome_null_dev']['sbs2_ctrl_vs_ctrl']['n_bonf_sig_pairs_of_91']}/91 & "
             f"{apobec['real_genome_null_dev']['sbs13_ctrl_vs_ctrl']['n_bonf_sig_pairs_of_91']}/91"
         ),
-        "h3_dr2": f"{cr_oof['H3']['sim_k2_minus_mochi3_k2_matched_order']['pooled_delta_r2']:+.5f}",
-        "h3_pos": cr_oof["H3"]["sim_k2_minus_mochi3_k2_matched_order"]["n_folds_positive"],
+        "h3_dr2_m2": f"{cr_oof['H3']['sim_k2_minus_mochi2_k2_single_trait']['pooled_delta_r2']:+.5f}",
+        "h3_pos_m2": cr_oof["H3"]["sim_k2_minus_mochi2_k2_single_trait"]["n_folds_positive"],
+        "h3_dr2_vc": f"{cr_oof['H3']['sim_k3_minus_vc']['pooled_delta_r2']:+.5f}",
+        "h3_dr2_m3": f"{cr_oof['H3']['sim_k2_minus_mochi3_k2_matched_order']['pooled_delta_r2']:+.5f}",
         "pserm_null": f"{pserm['null_add_proj_minus_add']['mean']:+.5f}",
         "pserm_h28": f"{pserm['harm28_minus_add']['mean']:+.5f}",
         "pserm_hp": f"{pserm['harm_perp_minus_add']['mean']:+.5f}",
@@ -838,7 +862,8 @@ def main() -> None:
     scope_note = ws.build_dynamic_scope_note(
         "SANDBOX Integration C (DEV & synthetic only via unified `weft_scalefree`; VAL_DEV & VAULT_FINAL 100% SEALED): "
         "Arm-1B WEFT_ANOVA_raw={arm1b_anova}/231 -> ACM-L2={arm1b_acm}/231; APOBEC3A real_genome_null_dev={apobec_null}; "
-        "CR9114 H3 matched-order SIM-k2 minus MoCHI-3S dR2={h3_dr2} ({h3_pos}/5 folds+); "
+        "CR9114 H3 converged: SIM-k2 minus MoCHI-2S dR2={h3_dr2_m2} ({h3_pos_m2}/5+), SIM-k3 minus VC dR2={h3_dr2_vc}, "
+        "SIM-k2 minus 2-trait MoCHI-3S dR2={h3_dr2_m3}; "
         "PSERM Rep2 fair l2_add: null_proj={pserm_null}, Harm28={pserm_h28}, HarmPerp={pserm_hp}; "
         "Gate3 20-AA indep_null stepdown={g3_null}; elapsed={elapsed}s.",
         note_metrics,

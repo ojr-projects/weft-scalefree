@@ -13,6 +13,7 @@ Consolidates:
 from __future__ import annotations
 
 import ctypes
+import hashlib
 import itertools
 import os
 import subprocess
@@ -625,10 +626,10 @@ void project_m_add_4x4_batch(
 """
 
 
-def _compile_shared_lib(c_name: str, so_path: Path, source: str) -> ctypes.CDLL:
+def _compile_shared_lib(c_name: str, so_path: Path, source: str, force_rebuild: bool = False) -> ctypes.CDLL:
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     c_file = CACHE_DIR / c_name
-    needs_build = (not so_path.exists()) or (not c_file.exists()) or (c_file.read_text() != source)
+    needs_build = force_rebuild or (not so_path.exists()) or (not c_file.exists()) or (c_file.read_text() != source)
     if needs_build:
         tmp_c = CACHE_DIR / f"{c_name}.{os.getpid()}.c"
         tmp_so = CACHE_DIR / f"{c_name}.{os.getpid()}.so"
@@ -641,6 +642,30 @@ def _compile_shared_lib(c_name: str, so_path: Path, source: str) -> ctypes.CDLL:
         os.replace(tmp_so, so_path)
         os.replace(tmp_c, c_file)
     return ctypes.CDLL(str(so_path))
+
+
+def _sha256_path(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def verify_compiled_cache_integrity(force_rebuild: bool = False) -> Dict[str, str]:
+    """Verify/rebuild compiled C/OpenMP shared objects and canonical 4x4 order table, returning SHA256s (U-S11)."""
+    _compile_shared_lib("_acm_pava_4x4.c", SO_2WAY_PATH, _C_2WAY_SOURCE, force_rebuild=force_rebuild)
+    _compile_shared_lib("_acm_pava_3way.c", SO_3WAY_PATH, _C_3WAY_SOURCE, force_rebuild=force_rebuild)
+    if force_rebuild and CANON_CACHE_PATH.exists():
+        CANON_CACHE_PATH.unlink()
+    ords = enumerate_canonical_4x4_orders(CANON_CACHE_PATH)
+    if ords.shape != (6660, 16):
+        raise RuntimeError(f"Unexpected canonical 4x4 order table shape: {ords.shape}")
+    return {
+        "_acm_pava_4x4.so": _sha256_path(SO_2WAY_PATH),
+        "_acm_pava_3way.so": _sha256_path(SO_3WAY_PATH),
+        "canon_additive_orders_4x4.npy": _sha256_path(CANON_CACHE_PATH),
+    }
 
 
 class ACM4x4Projector:

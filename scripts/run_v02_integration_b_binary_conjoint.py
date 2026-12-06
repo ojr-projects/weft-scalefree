@@ -216,13 +216,17 @@ def _cross_tabulate_k3_methods(
         X, y, order=3, Z_nuis=Z12, stratified_sim=True, n_boot=400, seed=seed + 33, oof_precomputed=oof2
     )
 
-    # 3. MoCHI-2S (Order-2) OOF residual k=3 Wald Bonferroni scan
+    # 3. MoCHI-2S (Order-2) OOF residual k=3 Wald Bonferroni scan (converged L-BFGS-B)
     fold_id = make_cv_folds(N, n_folds=5, seed=seed + 44)
     mochi2_oof = np.empty(N, dtype=np.float64)
+    mochi2_nits: List[int] = []
+    mochi2_conv = True
     for fk in range(5):
         tr, va = fold_id != fk, fold_id == fk
-        mk = fit_mochi_2state(Z12[tr], y[tr], l2_reg=1e-4, max_iter=200)
+        mk = fit_mochi_2state(Z12[tr], y[tr], l2_reg=1e-4, max_iter=1500, require_converged=True)
         mochi2_oof[va] = predict_mochi_2state(mk, Z12[va])
+        mochi2_nits.append(int(mk["nit"]))
+        mochi2_conv = mochi2_conv and bool(mk["converged"])
     r_mochi = y - mochi2_oof
     W3 = np.column_stack([Xs[:, i] * Xs[:, j] * Xs[:, k] for i, j, k in triads])
     W3c = W3 - W3.mean(axis=0, keepdims=True)
@@ -232,8 +236,8 @@ def _cross_tabulate_k3_methods(
     z_m = np.abs(num_m) / np.sqrt(var_m)
     p_mochi_k3_bonf = np.minimum(1.0, 2.0 * norm.sf(z_m) * float(len(triads)))
 
-    # 4. Exact vcregression posterior Order-3 coefficients
-    vc_fit = fit_vcregression(X, y, max_cg_iter=120, cg_tol=1e-5)
+    # 4. Exact vcregression posterior Order-3 coefficients (converged CG)
+    vc_fit = fit_vcregression(X, y, max_cg_iter=1000, cg_tol=1e-6, require_converged=True)
     _, vc_k3_coefs = extract_vc_order_k_coefs(vc_fit, order=3)
     vc_abs = np.abs(vc_k3_coefs)
     vc_ranks = np.empty(len(triads), dtype=np.int32)
@@ -278,6 +282,14 @@ def _cross_tabulate_k3_methods(
         "certified_dr_aipw_count": int(np.sum(cert_dr_mask)),
         "min_active_cells": int(res_raw["min_active_cells"]),
         "scott_feasible_raw_count": int(res_raw["scott_feasible_count"]),
+        "incumbent_convergence": {
+            "mochi2_fold_nits": mochi2_nits,
+            "mochi2_max_nit": max(mochi2_nits),
+            "mochi2_all_converged": bool(mochi2_conv),
+            "vc_cg_iters": int(vc_fit["cg_iters"]),
+            "vc_cg_rel_res": float(vc_fit["cg_rel_res"]),
+            "vc_cg_converged": bool(vc_fit["cg_converged"]),
+        },
         "permuted_null_raw_min_p": round(float(res_perm_raw["min_p_envelope"]), 4),
         "sim_k3_fwer_count": int(np.sum(sim_sig_mask)),
         "mochi2_resid_k3_bonf_count": int(np.sum(mochi_sig_mask)),
