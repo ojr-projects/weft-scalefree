@@ -29,6 +29,7 @@ from weft_scalefree.conjoint import (
     scott_lp_binary_3way_additive,
     scott_lp_binary_3way_pairwise,
     scott_lp_is_additive,
+    verify_compiled_cache_integrity,
 )
 from weft_scalefree.incumbents import (
     cv_mochi_2state,
@@ -138,6 +139,7 @@ from weft_scalefree.vault_guard import (
     VaultSealError,
     acquire_vault_unseal_lock,
     assert_arm1b_allowed,
+    assert_no_data_env_overrides,
     collect_git_provenance,
     cr9114_bucket,
     cr9114_split,
@@ -185,6 +187,7 @@ __all__ = [
     "__version__",
     "acquire_vault_unseal_lock",
     "assert_arm1b_allowed",
+    "assert_no_data_env_overrides",
     "binary_3way_is_pairwise_exact",
     "build_dynamic_fairness_note",
     "build_dynamic_scope_note",
@@ -303,6 +306,7 @@ __all__ = [
     "stratum_diagnostics",
     "twosample_pythagorean_decompose",
     "twosample_unconditioned_2x4x4_g2",
+    "verify_compiled_cache_integrity",
     "verify_legacy_immutability",
     "verify_runtime_hashes",
     "verify_incumbent_exactness",
