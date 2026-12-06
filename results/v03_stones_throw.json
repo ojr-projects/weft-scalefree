@@ -1,0 +1,44 @@
+{
+  "version": "v0.3_stones_throw",
+  "elapsed_seconds": 49.86,
+  "scope_note": "SANDBOX v0.3 Stone's Throw Check (VAL_DEV & VAULT_FINAL 100% SEALED): Correlated-background 2^3 confounding rescue (40 reps): raw=40/40 oracle-fail vs DR-AIPW=0/40; ScaleFree-Skeleton C/OpenMP 1-triad=0.32s, 17-triad=6.18s -> Rust/PyO3 deferred to Phase 3; elapsed=49.86s.",
+  "fairness_note": "Computed fairness/scope metrics: vaults_sealed=VAL_DEV & VAULT_FINAL untouched; raw_median_min_p=0.004; dr_median_min_p=0.8825.",
+  "correlated_background_rescue": {
+    "n_reps": 40,
+    "N": 2500,
+    "L": 8,
+    "n_boot": 250,
+    "confounding_prob_x3_given_p012": 0.85,
+    "oracle_fail_raw_binary_acm_fwer": {
+      "k": 40,
+      "n": 40,
+      "rate": 1.0,
+      "ci95": [
+        0.9119,
+        1.0
+      ]
+    },
+    "dr_aipw_balanced_binary_acm_fwer": {
+      "k": 0,
+      "n": 40,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0881
+      ]
+    },
+    "raw_median_min_p": 0.004,
+    "dr_median_min_p": 0.8825,
+    "elapsed_sec": 43.36
+  },
+  "runtime_cost_benefit": {
+    "N": 4000,
+    "L": 19,
+    "n_boot": 200,
+    "single_triad_sec": 0.32,
+    "contig_17_triads_sec": 6.18,
+    "backend": "Compiled C/OpenMP PAVA + HiGHS dual-simplex LP (ACM3WayProjector)",
+    "decision": "DEFER Rust/PyO3 rewrite to Phase 3 (Release Trio)",
+    "rationale": "17-triad ScaleFree-Skeleton finishes in 6.18s locally (and full DEV suite in ~21 min total), well below local ceiling (<=12T x 1h) with zero AUDIT 1 regression risk."
+  }
+}

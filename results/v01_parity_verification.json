@@ -1,8 +1,8 @@
 {
   "version": "v0.1_parity_verification",
-  "elapsed_seconds": 19.85,
+  "elapsed_seconds": 20.66,
   "all_checks_passed": true,
-  "scope_note": "SANDBOX v0.1 parity verification on synthetic/mocked fixtures only (VAL_DEV & VAULT_FINAL 100% sealed): 97 legacy files intact; K=6660 4x4 cones (diff=5.33e-15); 4x4x4 IPF diff=0.00e+00; 2^3 exact 56-face projector vs 24,192 cones max_err=2.22e-16 (34.51 us/table); fast_qr_orth 1e+-12 scale-invariance diff=7.63e-17; FWHT-CG vs dense GP err=2.07e-11; elapsed=19.85s.",
+  "scope_note": "SANDBOX v0.1 parity verification on synthetic/mocked fixtures only (VAL_DEV & VAULT_FINAL 100% sealed): 97 legacy files intact; K=6660 4x4 cones (diff=5.33e-15); 4x4x4 IPF diff=0.00e+00; 2^3 exact 56-face projector vs 24,192 cones max_err=2.22e-16 (52.68 us/table); fast_qr_orth 1e+-12 scale-invariance diff=7.63e-17; FWHT-CG vs dense GP err=2.07e-11; elapsed=20.66s.",
   "fairness_note": "Computed fairness/scope metrics: vaults_sealed=VAL_DEV & VAULT_FINAL untouched; exploratory_fenced=True; wong_10k_counts={'dev': 7524, 'val_dev': 1831, 'vault_final': 645}.",
   "legacy_immutability": {
     "checked": 97,
@@ -69,7 +69,7 @@
     "binary_2cube_proj_batch_max_err": 2.220446049250313e-16,
     "binary_2cube_proj_scott_lp_feasible": "50/50",
     "binary_2cube_warped_floor_sse": 0.0,
-    "binary_2cube_us_per_table": 34.51
+    "binary_2cube_us_per_table": 52.68
   },
   "sim_ho_and_incumbents": {
     "fast_qr_orth_res": 5.551115123125783e-16,

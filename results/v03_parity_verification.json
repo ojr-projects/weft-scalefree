@@ -1,0 +1,8 @@
+{
+  "version": "v0.3_parity_verification",
+  "all_checks_passed": true,
+  "runner_sha256": "3827a3a54e26796cde30214c62aaa5838f2fe42038375eb5143dc4a46130f454",
+  "elapsed_seconds": 23.72,
+  "scope_note": "Unified AUDIT-1 parity verification PASSED: 97/97 legacy intact; 8/8 runner+module SHA256s locked; Stone's Throw DR rescue 40/40->0/40; VAL_DEV dry-run 7/7 PASS; refusal guard OK; elapsed=23.72s.",
+  "fairness_note": "Computed fairness/scope metrics: vaults_sealed=VAL_DEV & VAULT_FINAL 100% SEALED; legacy_intact=97/97; runner_lock_count=8/8."
+}
